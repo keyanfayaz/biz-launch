@@ -5,7 +5,7 @@ import { Badge, Card, RevenueBadge, cx, humanize } from "@/components/ui";
 import raw from "@/data/compare.json";
 
 export const metadata: Metadata = {
-  title: "How it works · Local Business Intel",
+  title: "How it works · Biz Launch",
   description: "What the app feeds Claude, with and without Tavily, and what that changes.",
 };
 
@@ -60,7 +60,7 @@ export default function HowItWorks() {
         <p className="text-sm font-medium text-blue-700">Claude × Tavily</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Know your local market from the open web.</h1>
         <p className="mt-3 max-w-3xl text-zinc-600">
-          Local Business Intel maps every real business around yours, profiles the ones that matter from their websites and
+          Biz Launch maps every real business around yours, profiles the ones that matter from their websites and
           what the web says about them, and turns that into insights you can act on: how you compare with competitors, how
           you stack up against your local industry, and what you could do together with businesses nearby.
         </p>

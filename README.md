@@ -1,4 +1,4 @@
-# Local Business Intel
+# Biz Launch
 
 A local web app that builds a database of real local businesses and profiles each one with tags and metadata, using Tavily for web research and Claude for analysis. It then compares your business with others nearby, in three kinds of analysis:
 

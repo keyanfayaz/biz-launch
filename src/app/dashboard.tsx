@@ -26,7 +26,7 @@ export default function Dashboard() {
   if (!active)
     return (
       <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-        <h1 className="text-2xl font-semibold">Local Business Intel</h1>
+        <h1 className="text-2xl font-semibold">Biz Launch</h1>
         <p className="text-zinc-600">
           Real local businesses from open map data, profiled from the web with Tavily and Claude, and compared with yours.
         </p>

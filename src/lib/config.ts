@@ -22,7 +22,7 @@ const EnvSchema = z.object({
   TAVILY_LOOKBACK_YEARS: z.coerce.number().positive().default(3),
   HTTP_USER_AGENT: z
     .string()
-    .default("local-biz-intel/0.1 (local demo; contact via repository owner)"),
+    .default("biz-launch/0.1 (local demo; contact via repository owner)"),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema> & { claudeApiKey: string | undefined };

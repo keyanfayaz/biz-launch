@@ -5,7 +5,7 @@ import { assertBudget, logUsage } from "./usage";
 type TavilyClient = ReturnType<typeof tavily>;
 let client: TavilyClient | undefined;
 function tv(): TavilyClient {
-  client ??= tavily({ apiKey: config().TAVILY_API_KEY, clientName: "local-biz-intel" });
+  client ??= tavily({ apiKey: config().TAVILY_API_KEY, clientName: "biz-launch" });
   return client;
 }
 

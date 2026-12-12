@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import BusinessView from "./business-view";
 
-export const metadata: Metadata = { title: "Business · Local Business Intel" };
+export const metadata: Metadata = { title: "Business · Biz Launch" };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
