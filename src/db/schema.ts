@@ -351,7 +351,7 @@ export const aiResults = sqliteTable(
   "ai_results",
   {
     id: id(),
-    kind: text("kind").$type<"pair" | "no_tavily">().notNull(),
+    kind: text("kind").$type<"pair" | "no_tavily" | "network">().notNull(),
     businessId: text("business_id")
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),

@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { forceCollide, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
 import { postJson, useActiveBusinessId, useJson } from "@/components/hooks";
 import { Badge, Button, Card, Empty, ErrorNote, RevenueBadge, Spinner, cx, fmtMiles, humanize } from "@/components/ui";
-import type { NetNode, Network, NetTag, ProfileLite, StoredNoTavily, StoredPair } from "@/lib/network";
+import type { MapGroup, MapItem, NetNode, Network, NetworkMap, ProfileLite, StoredNoTavily, StoredPair, WebHit } from "@/lib/network";
 import type { ComparisonPoint } from "@/db/schema";
 
 const MI = 1609.344;
 const RADII = [0.5, 1, 2, 3];
-const W = 960;
-const H = 660;
+const W = 1000;
+const H = 760;
 const CX = W / 2;
 const CY = H / 2;
+const R_HUB = 165;
+const R_BIZ = 300;
 
 type Relation = NetNode["relation"];
-const REL: Record<Relation, { label: string; one: string; color: string; tone: "red" | "green" | "blue"; hint: string }> = {
-  competitor: { label: "Competitors", one: "Competitor", color: "#dc2626", tone: "red", hint: "Same offer, same customers, nearby" },
-  partner: { label: "Partners & customers", one: "Partner or customer", color: "#16a34a", tone: "green", hint: "Different offer, shared customers or channels" },
-  helps: { label: "Can help you", one: "Can help you", color: "#2563eb", tone: "blue", hint: "Marketing, printing, suppliers, events…" },
+const REL: Record<Relation, { label: string; one: string; color: string; tone: "red" | "green" | "blue" | "violet" | "amber" }> = {
+  competitor: { label: "Competitors", one: "Competitor", color: "#dc2626", tone: "red" },
+  customer: { label: "Customers", one: "Potential customer", color: "#7c3aed", tone: "violet" },
+  partner: { label: "Partners", one: "Partner", color: "#16a34a", tone: "green" },
+  supplier: { label: "Suppliers", one: "Supplier", color: "#d97706", tone: "amber" },
+  helper: { label: "Can help you", one: "Can help you", color: "#2563eb", tone: "blue" },
 };
 const FACET: Record<string, { label: string; color: string }> = {
   offering: { label: "Offerings", color: "#7c3aed" },
@@ -28,11 +31,8 @@ const FACET: Record<string, { label: string; color: string }> = {
   channel: { label: "Channels", color: "#0d9488" },
 };
 
-type Selected = { type: "base" } | { type: "biz"; id: string } | { type: "tag"; key: string };
-type LNode = SimulationNodeDatum & { id: string; kind: "base" | "tag" | "biz"; r: number; score: number };
-type LLink = { source: string | LNode; target: string | LNode; kind: "own" | "shared" | "rel" };
+type Selected = { type: "base" } | { type: "group"; key: string } | { type: "biz"; id: string };
 
-const isActive = (p: ProfileLite | null) => Boolean(p && (p.hiring || p.expanding || p.recentNews.length));
 const facts = (p: ProfileLite | null) =>
   p
     ? p.offerings.length +
@@ -48,113 +48,85 @@ const facts = (p: ProfileLite | null) =>
     : 0;
 const factsLabel = (n: number) => (n === 1 ? "1 fact" : `${n} facts`);
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const when = (ms: number) => new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/** Up to two lines of about `max` characters, for the group labels. */
+function wrap(text: string, max = 20): string[] {
+  const lines: string[] = [""];
+  for (const w of text.split(/\s+/)) {
+    const cur = lines[lines.length - 1];
+    if (!cur) lines[lines.length - 1] = w;
+    else if ((cur + " " + w).length <= max) lines[lines.length - 1] = `${cur} ${w}`;
+    else lines.push(w);
+  }
+  return lines.length > 2 ? [lines[0], trunc(lines.slice(1).join(" "), max)] : lines;
+}
 
 /**
- * Layout, computed once per dataset: you at the center, your traits on an inner ring, businesses on an outer
- * ring grouped into sectors by relationship (closer = stronger match). Each trait sits near the businesses
- * that share it; a light force pass then removes overlaps.
+ * You at the center; Claude's groups on an inner ring; each group's businesses on the outer ring in the same
+ * sector, so every line reads "you → why → who". Sectors are sized by group size, with a floor so labels fit.
  */
-function layout(net: Network) {
-  const order: Relation[] = ["competitor", "partner", "helps"];
-  const biz = [...net.nodes].sort((a, b) => order.indexOf(a.relation) - order.indexOf(b.relation) || b.score - a.score);
-  const angle = new Map<string, number>();
-  biz.forEach((n, i) => angle.set(`b:${n.id}`, -Math.PI / 2 + (2 * Math.PI * (i + 0.5)) / Math.max(biz.length, 1)));
-  const free = net.tags.filter((t) => !biz.some((n) => n.sharedTags.includes(t.key)));
-  net.tags.forEach((t) => {
-    const sharing = biz.filter((n) => n.sharedTags.includes(t.key));
-    if (sharing.length) {
-      const sx = sharing.reduce((s, n) => s + Math.cos(angle.get(`b:${n.id}`)!), 0);
-      const sy = sharing.reduce((s, n) => s + Math.sin(angle.get(`b:${n.id}`)!), 0);
-      angle.set(`t:${t.key}`, Math.atan2(sy, sx));
-    } else {
-      angle.set(`t:${t.key}`, -Math.PI / 2 + (2 * Math.PI * (free.indexOf(t) + 0.5)) / Math.max(free.length, 1));
-    }
-  });
-  const target = (id: string, radius: number) => ({ tx: CX + Math.cos(angle.get(id)!) * radius, ty: CY + Math.sin(angle.get(id)!) * radius });
-
-  type TNode = LNode & { tx: number; ty: number };
-  const nodes: TNode[] = [
-    { id: "base", kind: "base", r: 30, score: 1, fx: CX, fy: CY, tx: CX, ty: CY },
-    ...net.tags.map((t) => {
-      const g = target(`t:${t.key}`, 128);
-      return { id: `t:${t.key}`, kind: "tag" as const, r: 5 + Math.min(t.sharedBy, 6), score: 1, x: g.tx, y: g.ty, ...g };
-    }),
-    ...biz.map((n, i) => {
-      const g = target(`b:${n.id}`, 215 + (1 - n.score) * 70 + (i % 2 ? 14 : -14));
-      return { id: `b:${n.id}`, kind: "biz" as const, r: 9 + n.score * 9, score: n.score, x: g.tx, y: g.ty, ...g };
-    }),
-  ];
-  const tagIds = new Set(net.tags.map((t) => t.key));
-  const links: LLink[] = [
-    ...net.tags.map((t) => ({ source: "base", target: `t:${t.key}`, kind: "own" as const })),
-    ...net.nodes.flatMap((n) =>
-      n.sharedTags.filter((k) => tagIds.has(k)).map((k) => ({ source: `b:${n.id}`, target: `t:${k}`, kind: "shared" as const })),
-    ),
-    ...net.nodes.map((n) => ({ source: "base", target: `b:${n.id}`, kind: "rel" as const })),
-  ];
-  const sim = forceSimulation<TNode>(nodes)
-    .force("x", forceX<TNode>((d) => d.tx).strength(0.3))
-    .force("y", forceY<TNode>((d) => d.ty).strength(0.3))
-    .force("charge", forceManyBody<TNode>().strength(-25))
-    .force("collide", forceCollide<TNode>((d) => d.r + (d.kind === "biz" ? 10 : 6)))
-    .stop();
-  for (let i = 0; i < 200; i++) sim.tick();
-  const pos = new Map<string, { x: number; y: number; r: number }>();
-  for (const n of nodes) {
-    pos.set(n.id, { x: Math.max(50, Math.min(W - 50, n.x ?? CX)), y: Math.max(30, Math.min(H - 34, n.y ?? CY)), r: n.r });
+function layout(map: NetworkMap, nodes: NetNode[], hidden: Set<string>) {
+  const groups = map.groups
+    .filter((g) => !hidden.has(g.relation))
+    .map((g) => ({ g, members: nodes.filter((n) => n.groupKey === g.key) }))
+    .filter((x) => x.members.length);
+  const weight = (m: number) => Math.max(m + 1.2, 4);
+  const total = groups.reduce((s, x) => s + weight(x.members.length), 0) || 1;
+  let a0 = -Math.PI / 2 - (Math.PI * weight(groups[0]?.members.length ?? 0)) / total;
+  const hubs = new Map<string, { x: number; y: number }>();
+  const biz = new Map<string, { x: number; y: number }>();
+  for (const { g, members } of groups) {
+    const span = (2 * Math.PI * weight(members.length)) / total;
+    const mid = a0 + span / 2;
+    hubs.set(g.key, { x: CX + Math.cos(mid) * R_HUB, y: CY + Math.sin(mid) * R_HUB });
+    const usable = span * 0.82;
+    members.forEach((n, i) => {
+      const a = mid - usable / 2 + (usable * (i + 0.5)) / members.length;
+      const r = R_BIZ + (members.length > 2 ? (i % 2 ? 26 : -8) : 0);
+      biz.set(n.id, { x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r });
+    });
+    a0 += span;
   }
-  const adj = new Map<string, Set<string>>();
-  const add = (a: string, b: string) => {
-    if (!adj.has(a)) adj.set(a, new Set());
-    adj.get(a)!.add(b);
-  };
-  const flat = links.map((l) => ({ a: l.source as string, b: l.target as string, kind: l.kind }));
-  for (const l of links) {
-    const a = typeof l.source === "string" ? l.source : l.source.id;
-    const b = typeof l.target === "string" ? l.target : l.target.id;
-    add(a, b);
-    add(b, a);
-  }
-  return {
-    pos,
-    adj,
-    links: flat.map((l, i) => {
-      const s = links[i].source;
-      const t = links[i].target;
-      return { a: typeof s === "string" ? s : s.id, b: typeof t === "string" ? t : t.id, kind: l.kind };
-    }),
-  };
+  return { groups, hubs, biz };
 }
 
 export default function NetworkView() {
   const activeId = useActiveBusinessId();
   const [radiusMi, setRadiusMi] = useState(1);
-  const url = activeId ? `/api/network?businessId=${encodeURIComponent(activeId)}&radiusM=${Math.round(radiusMi * MI)}` : null;
-  const { data, error, loading } = useJson<Network>(url);
+  const radiusM = Math.round(radiusMi * MI);
+  const url = activeId ? `/api/network?businessId=${encodeURIComponent(activeId)}&radiusM=${radiusM}` : null;
+  const { data, error, loading, reload } = useJson<Network>(url);
   const [selected, setSelected] = useState<Selected>({ type: "base" });
   const [hover, setHover] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [pairs, setPairs] = useState<Record<string, StoredPair>>({});
   const [noTavily, setNoTavily] = useState<Record<string, StoredNoTavily>>({});
+  const [building, setBuilding] = useState(false);
+  const [buildErr, setBuildErr] = useState<string | null>(null);
 
-  const lay = useMemo(() => (data ? layout(data) : null), [data]);
+  const map = data?.map ?? null;
+  const lay = useMemo(() => (data?.map ? layout(data.map, data.nodes, hidden) : null), [data, hidden]);
   const nodeBy = useMemo(() => new Map((data?.nodes ?? []).map((n) => [n.id, n])), [data]);
+  const groupBy = useMemo(() => new Map((data?.map?.groups ?? []).map((g) => [g.key, g])), [data]);
 
   if (!activeId) return <Empty>Pick your business on the My business page first.</Empty>;
   if (error && !data) return <ErrorNote>{error}</ErrorNote>;
-  if (loading || !data || !lay) return <Spinner label="Mapping your network…" />;
+  if (loading || !data) return <Spinner label="Loading your network…" />;
 
-  const counts = (r: Relation) => data.nodes.filter((n) => n.relation === r).length;
-  const visible = (id: string) => {
-    if (id === "base") return true;
-    if (id.startsWith("t:")) return !hidden.has("tags");
-    const n = nodeBy.get(id.slice(2));
-    return Boolean(n && !hidden.has(n.relation));
+  const build = async (force: boolean) => {
+    setBuilding(true);
+    setBuildErr(null);
+    try {
+      await postJson("/api/network/map", { businessId: data.base.id, radiusM, force });
+      setSelected({ type: "base" });
+      await reload();
+    } catch (e) {
+      setBuildErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBuilding(false);
+    }
   };
-  const selId = selected.type === "base" ? "base" : selected.type === "biz" ? `b:${selected.id}` : `t:${selected.key}`;
-  const focus = hover ?? (selected.type === "base" ? null : selId);
-  const near = focus ? new Set([focus, ...(lay.adj.get(focus) ?? [])]) : null;
-  const dim = (id: string) => (near ? !near.has(id) : false);
   const toggle = (k: string) =>
     setHidden((h) => {
       const n = new Set(h);
@@ -162,8 +134,22 @@ export default function NetworkView() {
       else n.add(k);
       return n;
     });
+  const count = (r: Relation) => data.nodes.filter((n) => n.relation === r).length;
+  const present = (Object.keys(REL) as Relation[]).filter((r) => count(r) > 0);
 
-  const active = data.nodes.filter((n) => isActive(n.profile));
+  // Highlight: a business lights up its group and the line to you; a group lights up all its businesses.
+  const focus = hover ?? (selected.type === "group" ? `g:${selected.key}` : selected.type === "biz" ? `b:${selected.id}` : null);
+  const lit = (() => {
+    if (!focus) return null;
+    const s = new Set<string>([focus]);
+    if (focus.startsWith("g:")) for (const n of data.nodes) if (n.groupKey === focus.slice(2)) s.add(`b:${n.id}`);
+    if (focus.startsWith("b:")) {
+      const n = nodeBy.get(focus.slice(2));
+      if (n) s.add(`g:${n.groupKey}`);
+    }
+    return s;
+  })();
+  const dim = (id: string) => (lit ? !lit.has(id) : false);
   const pairFor = (n: NetNode) => pairs[n.id] ?? n.comparison;
   const noTFor = (id: string, cached: StoredNoTavily | null) => noTavily[id] ?? cached;
 
@@ -173,191 +159,242 @@ export default function NetworkView() {
         <div>
           <h1 className="text-2xl font-semibold">{data.base.name}&apos;s network</h1>
           <p className="text-sm text-zinc-600">
-            What the web says about you, and what the businesses around you are up to. Click anything to dig in.
+            Who around you matters, and why. Tavily checks what they did on the web this month; Claude maps how each one relates to you.
           </p>
         </div>
-        <label className="text-sm text-zinc-600">
-          Radius{" "}
-          <select
-            className="ml-1 rounded-md border border-zinc-300 bg-white px-2 py-1"
-            value={radiusMi}
-            onChange={(e) => {
-              setRadiusMi(Number(e.target.value));
-              setSelected({ type: "base" });
-            }}
-          >
-            {RADII.map((r) => (
-              <option key={r} value={r}>
-                {r} mi
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex items-center gap-3">
+          {map && !building && (
+            <span className="text-xs text-zinc-500">
+              Mapped {when(map.createdAt)} ·{" "}
+              <button type="button" className="text-blue-700 hover:underline" onClick={() => void build(true)}>
+                Rebuild
+              </button>
+            </span>
+          )}
+          <label className="text-sm text-zinc-600">
+            Radius{" "}
+            <select
+              className="ml-1 rounded-md border border-zinc-300 bg-white px-2 py-1"
+              value={radiusMi}
+              disabled={building}
+              onChange={(e) => {
+                setRadiusMi(Number(e.target.value));
+                setSelected({ type: "base" });
+              }}
+            >
+              {RADII.map((r) => (
+                <option key={r} value={r}>
+                  {r} mi
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Known about you" value={factsLabel(facts(data.base.profile))} sub={`from ${data.base.evidenceCount} web sources`} />
-        <Stat label="Competitors" value={counts("competitor")} sub="closest by offer, customers, price, distance" color={REL.competitor.color} />
-        <Stat label="Partners & customers" value={counts("partner")} sub="different offer, same customers" color={REL.partner.color} />
-        <Stat label="Can help you" value={counts("helps")} sub="one per kind of help" color={REL.helps.color} />
-        <Stat label="Active lately" value={active.length} sub="hiring, expanding or in the news" color="#d97706" />
+        {map ? (
+          <>
+            <Stat label="On your map" value={`${data.nodes.length} businesses`} sub={`in ${map.groups.length} groups, picked by Claude`} />
+            <Stat label="Competitors" value={count("competitor")} sub="same offer, same customers" color={REL.competitor.color} />
+            <Stat
+              label="Customers & partners"
+              value={count("customer") + count("partner")}
+              sub="could buy from you or work with you"
+              color={REL.partner.color}
+            />
+            <Stat label="New this month" value={map.happening.length} sub={`from ${map.credits} Tavily searches`} color="#d97706" />
+          </>
+        ) : (
+          <Stat label="Nearby to check" value={data.poolSize} sub="businesses within the radius" />
+        )}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <Card className="p-0">
-          <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-2 text-xs">
-            {(Object.keys(REL) as Relation[]).map((r) => (
-              <Chip key={r} on={!hidden.has(r)} color={REL[r].color} onClick={() => toggle(r)} title={REL[r].hint}>
-                {REL[r].label} ({counts(r)})
-              </Chip>
-            ))}
-            <Chip on={!hidden.has("tags")} color="#7c3aed" onClick={() => toggle("tags")} title="Your tags, from your profile">
-              What you&apos;re known for ({data.tags.length})
-            </Chip>
-            <span className="ml-auto flex items-center gap-3 text-zinc-500">
-              <span className="flex items-center gap-1">
-                <svg width="14" height="14">
-                  <circle cx="7" cy="7" r="5" fill="white" stroke="#71717a" strokeWidth="1.5" />
-                </svg>
-                map data only
-              </span>
-              <span className="flex items-center gap-1">
-                <svg width="14" height="14">
-                  <circle cx="7" cy="7" r="5" fill="none" stroke="#d97706" strokeWidth="1.5" strokeDasharray="2 2" />
-                </svg>
-                active lately
-              </span>
-            </span>
-          </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" onClick={() => setSelected({ type: "base" })}>
-            <circle cx={CX} cy={CY} r={135} fill="none" stroke="#f4f4f5" strokeWidth={1} />
-            <circle cx={CX} cy={CY} r={270} fill="none" stroke="#f4f4f5" strokeWidth={1} />
-            {lay.links.map((l, i) => {
-              if (!visible(l.a) || !visible(l.b)) return null;
-              const a = lay.pos.get(l.a)!;
-              const b = lay.pos.get(l.b)!;
-              const lit = focus != null && (l.a === focus || l.b === focus);
-              const biz = l.a.startsWith("b:") ? nodeBy.get(l.a.slice(2)) : l.b.startsWith("b:") ? nodeBy.get(l.b.slice(2)) : null;
-              const color = l.kind === "own" ? "#a1a1aa" : biz ? REL[biz.relation].color : "#a1a1aa";
-              const base = l.kind === "rel" ? (biz && biz.sharedTags.length ? 0.06 : 0.22) : l.kind === "own" ? 0.35 : 0.2;
-              return (
-                <line
-                  key={i}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  stroke={color}
-                  strokeWidth={lit ? 1.8 : 1}
-                  strokeDasharray={l.kind === "rel" ? "4 4" : undefined}
-                  opacity={near ? (lit ? 0.9 : 0.04) : base}
-                />
-              );
-            })}
-            {data.tags.map((t) => {
-              const id = `t:${t.key}`;
-              if (!visible(id)) return null;
-              const p = lay.pos.get(id)!;
-              const f = FACET[t.facet] ?? FACET.attribute;
-              const showLabel = t.sharedBy > 0 || near?.has(id);
-              return (
+          {!map || !lay ? (
+            <div className="flex min-h-[520px] flex-col items-center justify-center gap-4 p-8 text-center">
+              {building ? (
+                <>
+                  <Spinner label="Mapping your network…" />
+                  <p className="max-w-md text-sm text-zinc-500">
+                    Tavily is checking what your closest neighbors and the local market did this month. Then Claude sorts {data.poolSize} nearby
+                    businesses by how they relate to {data.base.name}. This takes about a minute.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-lg font-semibold">Map your network with AI</h2>
+                  <p className="max-w-md text-sm text-zinc-600">
+                    Tavily checks the web for what your closest neighbors and the local market did this month. Claude then sorts {data.poolSize}{" "}
+                    nearby businesses into competitors, customers, partners and helpers, with a reason for each, and picks out what to do next.
+                  </p>
+                  <Button onClick={() => void build(false)} disabled={!data.poolSize}>
+                    Map my network
+                  </Button>
+                  <p className="text-xs text-zinc-400">About 10 Tavily credits and $0.10 of Claude, once; the map is saved.</p>
+                </>
+              )}
+              {buildErr && <ErrorNote>{buildErr}</ErrorNote>}
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-2 text-xs">
+                {present.map((r) => (
+                  <Chip key={r} on={!hidden.has(r)} color={REL[r].color} onClick={() => toggle(r)}>
+                    {REL[r].label} ({count(r)})
+                  </Chip>
+                ))}
+                <span className="ml-auto flex items-center gap-3 text-zinc-500">
+                  <span className="flex items-center gap-1">
+                    <svg width="14" height="14">
+                      <circle cx="7" cy="7" r="5" fill="white" stroke="#71717a" strokeWidth="1.5" />
+                    </svg>
+                    map data only
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <svg width="14" height="14">
+                      <circle cx="7" cy="7" r="5" fill="none" stroke="#d97706" strokeWidth="1.5" strokeDasharray="2 2" />
+                    </svg>
+                    on the web this month
+                  </span>
+                </span>
+              </div>
+              <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" onClick={() => setSelected({ type: "base" })}>
+                {lay.groups.map(({ g, members }) => {
+                  const h = lay.hubs.get(g.key)!;
+                  const c = REL[g.relation].color;
+                  const on = lit ? lit.has(`g:${g.key}`) : true;
+                  return (
+                    <g key={`e:${g.key}`} opacity={on ? 1 : 0.12}>
+                      <line x1={CX} y1={CY} x2={h.x} y2={h.y} stroke={c} strokeWidth={2.5} opacity={0.45} />
+                      {members.map((n) => {
+                        const p = lay.biz.get(n.id)!;
+                        const l = lit?.has(`b:${n.id}`);
+                        return <line key={n.id} x1={h.x} y1={h.y} x2={p.x} y2={p.y} stroke={c} strokeWidth={l ? 2 : 1.2} opacity={l ? 0.9 : 0.35} />;
+                      })}
+                    </g>
+                  );
+                })}
+                {lay.groups.flatMap(({ members }) =>
+                  members.map((n) => {
+                    const p = lay.biz.get(n.id)!;
+                    const c = REL[n.relation].color;
+                    const sel = selected.type === "biz" && selected.id === n.id;
+                    const r = 11;
+                    return (
+                      <g
+                        key={n.id}
+                        className="cursor-pointer"
+                        opacity={dim(`b:${n.id}`) ? 0.15 : 1}
+                        onMouseEnter={() => setHover(`b:${n.id}`)}
+                        onMouseLeave={() => setHover(null)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelected({ type: "biz", id: n.id });
+                        }}
+                      >
+                        <title>{`${n.name}: ${n.reason}`}</title>
+                        {n.fresh.length > 0 && <circle cx={p.x} cy={p.y} r={r + 5} fill="none" stroke="#d97706" strokeWidth={1.5} strokeDasharray="3 2" />}
+                        {sel && <circle cx={p.x} cy={p.y} r={r + 9} fill="none" stroke={c} strokeWidth={2} opacity={0.5} />}
+                        <circle cx={p.x} cy={p.y} r={r} fill={n.profile ? c : "white"} stroke={n.profile ? "white" : c} strokeWidth={2} />
+                        {pairFor(n) && (
+                          <text x={p.x} y={p.y + 3.5} textAnchor="middle" fontSize={8.5} fontWeight={700} fill={n.profile ? "white" : c}>
+                            AI
+                          </text>
+                        )}
+                        <BizLabel x={p.x} y={p.y} r={r} bold={sel}>
+                          {trunc(n.name, 24)}
+                        </BizLabel>
+                      </g>
+                    );
+                  }),
+                )}
+                {lay.groups.map(({ g, members }) => {
+                  const h = lay.hubs.get(g.key)!;
+                  const lines = wrap(g.label);
+                  const w = Math.max(...lines.map((l) => l.length)) * 6.4 + 34;
+                  const ht = lines.length * 14 + 10;
+                  const c = REL[g.relation].color;
+                  const sel = selected.type === "group" && selected.key === g.key;
+                  return (
+                    <g
+                      key={`h:${g.key}`}
+                      className="cursor-pointer"
+                      opacity={dim(`g:${g.key}`) ? 0.25 : 1}
+                      onMouseEnter={() => setHover(`g:${g.key}`)}
+                      onMouseLeave={() => setHover(null)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected({ type: "group", key: g.key });
+                      }}
+                    >
+                      <title>{g.why}</title>
+                      <rect x={h.x - w / 2} y={h.y - ht / 2} width={w} height={ht} rx={8} fill="white" stroke={c} strokeWidth={sel ? 2.5 : 1.5} />
+                      <circle cx={h.x - w / 2 + 12} cy={h.y} r={8} fill={c} />
+                      <text x={h.x - w / 2 + 12} y={h.y + 3.5} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="white">
+                        {members.length}
+                      </text>
+                      {lines.map((l, i) => (
+                        <text
+                          key={i}
+                          x={h.x - w / 2 + 25}
+                          y={h.y - ((lines.length - 1) * 14) / 2 + i * 14 + 4}
+                          fontSize={11.5}
+                          fontWeight={600}
+                          fill="#18181b"
+                        >
+                          {l}
+                        </text>
+                      ))}
+                    </g>
+                  );
+                })}
                 <g
-                  key={id}
                   className="cursor-pointer"
-                  opacity={dim(id) ? 0.15 : 1}
-                  onMouseEnter={() => setHover(id)}
-                  onMouseLeave={() => setHover(null)}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSelected({ type: "tag", key: t.key });
+                    setSelected({ type: "base" });
                   }}
                 >
-                  <circle cx={p.x} cy={p.y} r={p.r} fill={f.color} stroke="white" strokeWidth={1.5} />
-                  {showLabel && (
-                    <text x={p.x} y={p.y - p.r - 4} textAnchor="middle" fontSize={10} fill="#52525b" paintOrder="stroke" stroke="white" strokeWidth={3}>
-                      {trunc(t.label, 22)}
-                    </text>
-                  )}
+                  <circle cx={CX} cy={CY} r={40} fill="#18181b" stroke={selected.type === "base" ? "#a1a1aa" : "white"} strokeWidth={3} />
+                  <text x={CX} y={CY - 2} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="white">
+                    {trunc(data.base.name, 15)}
+                  </text>
+                  <text x={CX} y={CY + 13} textAnchor="middle" fontSize={9.5} fill="#d4d4d8">
+                    you
+                  </text>
                 </g>
-              );
-            })}
-            {data.nodes.map((n) => {
-              const id = `b:${n.id}`;
-              if (!visible(id)) return null;
-              const p = lay.pos.get(id)!;
-              const c = REL[n.relation].color;
-              const sel = selId === id;
-              return (
-                <g
-                  key={id}
-                  className="cursor-pointer"
-                  opacity={dim(id) ? 0.15 : 1}
-                  onMouseEnter={() => setHover(id)}
-                  onMouseLeave={() => setHover(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelected({ type: "biz", id: n.id });
-                  }}
-                >
-                  {isActive(n.profile) && <circle cx={p.x} cy={p.y} r={p.r + 5} fill="none" stroke="#d97706" strokeWidth={1.5} strokeDasharray="3 2" />}
-                  {sel && <circle cx={p.x} cy={p.y} r={p.r + 9} fill="none" stroke={c} strokeWidth={2} opacity={0.5} />}
-                  <circle cx={p.x} cy={p.y} r={p.r} fill={n.profile ? c : "white"} stroke={n.profile ? "white" : c} strokeWidth={2} />
-                  {pairFor(n) && (
-                    <text x={p.x} y={p.y + 3.5} textAnchor="middle" fontSize={9} fontWeight={700} fill={n.profile ? "white" : c}>
-                      AI
-                    </text>
-                  )}
-                  <BizLabel x={p.x} y={p.y} r={p.r} bold={sel}>
-                    {trunc(n.name, 24)}
-                  </BizLabel>
-                </g>
-              );
-            })}
-            <g
-              className="cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelected({ type: "base" });
-              }}
-            >
-              <circle cx={CX} cy={CY} r={34} fill="#18181b" stroke={selected.type === "base" ? "#a1a1aa" : "white"} strokeWidth={3} />
-              <text x={CX} y={CY - 2} textAnchor="middle" fontSize={11} fontWeight={700} fill="white">
-                {trunc(data.base.name, 14)}
-              </text>
-              <text x={CX} y={CY + 12} textAnchor="middle" fontSize={9} fill="#d4d4d8">
-                you
-              </text>
-            </g>
-          </svg>
+              </svg>
+            </>
+          )}
         </Card>
 
         <div className="space-y-4">
           {selected.type === "base" && (
             <BasePanel
               net={data}
+              nodeBy={nodeBy}
               noT={noTFor(data.base.id, data.base.noTavily)}
               onNoT={(r) => setNoTavily((m) => ({ ...m, [data.base.id]: r }))}
-              active={active}
               onPick={(id) => setSelected({ type: "biz", id })}
             />
+          )}
+          {selected.type === "group" && groupBy.get(selected.key) && (
+            <GroupPanel g={groupBy.get(selected.key)!} nodeBy={nodeBy} onPick={(id) => setSelected({ type: "biz", id })} />
           )}
           {selected.type === "biz" && nodeBy.get(selected.id) && (
             <BizPanel
               key={selected.id}
               net={data}
               n={nodeBy.get(selected.id)!}
+              group={groupBy.get(nodeBy.get(selected.id)!.groupKey)}
               pair={pairFor(nodeBy.get(selected.id)!)}
               onPair={(r) => setPairs((m) => ({ ...m, [selected.id]: r }))}
               noT={noTFor(selected.id, nodeBy.get(selected.id)!.noTavily)}
               onNoT={(r) => setNoTavily((m) => ({ ...m, [selected.id]: r }))}
-              onTag={(key) => setSelected({ type: "tag", key })}
-            />
-          )}
-          {selected.type === "tag" && (
-            <TagPanel
-              tag={data.tags.find((t) => t.key === selected.key)}
-              nodes={data.nodes.filter((n) => n.sharedTags.includes(selected.key))}
-              onPick={(id) => setSelected({ type: "biz", id })}
+              onGroup={(key) => setSelected({ type: "group", key })}
             />
           )}
         </div>
@@ -373,9 +410,9 @@ function BizLabel({ x, y, r, bold, children }: { x: number; y: number; r: number
   const s = Math.sin(a);
   const side = c > 0.35 ? "start" : c < -0.35 ? "end" : "middle";
   const lx = side === "middle" ? x : x + c * (r + 6);
-  const ly = side === "middle" ? (s > 0 ? y + r + 13 : y - r - 6) : y + s * (r + 6) + 3.5;
+  const ly = side === "middle" ? (s > 0 ? y + r + 14 : y - r - 7) : y + s * (r + 6) + 3.5;
   return (
-    <text x={lx} y={ly} textAnchor={side} fontSize={10.5} fontWeight={bold ? 700 : 500} fill="#27272a" paintOrder="stroke" stroke="white" strokeWidth={3}>
+    <text x={lx} y={ly} textAnchor={side} fontSize={11} fontWeight={bold ? 700 : 500} fill="#27272a" paintOrder="stroke" stroke="white" strokeWidth={3}>
       {children}
     </text>
   );
@@ -394,11 +431,10 @@ function Stat({ label, value, sub, color }: { label: string; value: ReactNode; s
   );
 }
 
-function Chip({ on, color, onClick, title, children }: { on: boolean; color: string; onClick: () => void; title?: string; children: ReactNode }) {
+function Chip({ on, color, onClick, children }: { on: boolean; color: string; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
-      title={title}
       onClick={onClick}
       className={cx("flex items-center gap-1.5 rounded-full border px-2.5 py-1", on ? "border-zinc-300 bg-white text-zinc-800" : "border-zinc-200 bg-zinc-50 text-zinc-400")}
     >
@@ -408,12 +444,12 @@ function Chip({ on, color, onClick, title, children }: { on: boolean; color: str
   );
 }
 
-function Chips({ items, empty = "—", tone }: { items: string[]; empty?: string; tone?: string }) {
+function Chips({ items, empty = "—" }: { items: string[]; empty?: string }) {
   if (!items.length) return <span className="text-zinc-400">{empty}</span>;
   return (
     <span className="flex flex-wrap gap-1">
       {items.map((s) => (
-        <span key={s} className={cx("rounded px-1.5 py-0.5 text-xs", tone ?? "bg-zinc-100 text-zinc-700")}>
+        <span key={s} className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700">
           {s}
         </span>
       ))}
@@ -421,7 +457,7 @@ function Chips({ items, empty = "—", tone }: { items: string[]; empty?: string
   );
 }
 
-function EvidenceLinks({ items }: { items: Array<{ title: string | null; url: string; date: string | null; kind: string }> }) {
+function EvidenceLinks({ items }: { items: Array<{ title: string | null; url: string; date: string | null; kind?: string }> }) {
   if (!items.length) return null;
   return (
     <ul className="space-y-1">
@@ -431,7 +467,7 @@ function EvidenceLinks({ items }: { items: Array<{ title: string | null; url: st
             {trunc(e.title || new URL(e.url).hostname, 70)}
           </a>{" "}
           <span className="text-zinc-400">
-            {e.kind}
+            {e.kind ?? new URL(e.url).hostname.replace(/^www\./, "")}
             {e.date ? ` · ${e.date.slice(0, 10)}` : ""}
           </span>
         </li>
@@ -440,40 +476,81 @@ function EvidenceLinks({ items }: { items: Array<{ title: string | null; url: st
   );
 }
 
-function Signals({ p }: { p: ProfileLite }) {
-  if (!isActive(p)) return <span className="text-sm text-zinc-400">Nothing recent in the evidence.</span>;
+function BizChips({ ids, nodeBy, onPick }: { ids: string[]; nodeBy: Map<string, NetNode>; onPick: (id: string) => void }) {
+  const ns = ids.map((id) => nodeBy.get(id)).filter((n): n is NetNode => Boolean(n));
+  if (!ns.length) return null;
   return (
-    <div className="space-y-1">
-      <div className="flex gap-1">
-        {p.hiring && <Badge tone="green">hiring</Badge>}
-        {p.expanding && <Badge tone="green">expanding</Badge>}
-      </div>
-      {p.recentNews.map((n) => (
-        <p key={n} className="text-sm text-zinc-700">
-          • {n}
-        </p>
+    <span className="mt-1 flex flex-wrap gap-1">
+      {ns.map((n) => (
+        <button
+          key={n.id}
+          type="button"
+          onClick={() => onPick(n.id)}
+          className="flex items-center gap-1 rounded-full border border-zinc-200 px-2 py-0.5 text-xs text-zinc-700 hover:bg-zinc-50"
+        >
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: REL[n.relation].color }} />
+          {n.name}
+        </button>
       ))}
-    </div>
+    </span>
+  );
+}
+
+function Items({ items, nodeBy, onPick }: { items: Array<MapItem & { title?: string }>; nodeBy: Map<string, NetNode>; onPick: (id: string) => void }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((m, i) => (
+        <li key={i} className="text-sm">
+          {m.title && <div className="font-medium text-zinc-900">{m.title}</div>}
+          <p className="text-zinc-700">{m.text}</p>
+          <BizChips ids={m.businessIds} nodeBy={nodeBy} onPick={onPick} />
+          <Sources s={m.sources} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function BasePanel({
   net,
+  nodeBy,
   noT,
   onNoT,
-  active,
   onPick,
 }: {
   net: Network;
+  nodeBy: Map<string, NetNode>;
   noT: StoredNoTavily | null;
   onNoT: (r: StoredNoTavily) => void;
-  active: NetNode[];
   onPick: (id: string) => void;
 }) {
   const b = net.base;
+  const map = net.map;
   const byFacet = (f: string) => net.tags.filter((t) => t.facet === f);
   return (
     <>
+      {map && (
+        <>
+          <Card title="Your network at a glance">
+            <p className="text-sm text-zinc-700">{map.summary}</p>
+          </Card>
+          <Card title="What's new around you">
+            {map.happening.length ? (
+              <Items items={map.happening} nodeBy={nodeBy} onPick={onPick} />
+            ) : (
+              <p className="text-sm text-zinc-500">Nothing on the web this month that matters to you.</p>
+            )}
+            <p className="mt-3 text-xs text-zinc-400">
+              Tavily, past month: {map.checked} neighbors and &ldquo;{map.queries.join("”, “")}&rdquo;.
+            </p>
+          </Card>
+          {map.moves.length > 0 && (
+            <Card title="What you could do this month">
+              <Items items={map.moves} nodeBy={nodeBy} onPick={onPick} />
+            </Card>
+          )}
+        </>
+      )}
       <Card title={`What we know about ${b.name}`}>
         {b.profile ? (
           <div className="space-y-3 text-sm">
@@ -489,14 +566,7 @@ function BasePanel({
                   <div className="mb-1 text-xs font-medium" style={{ color: FACET[f].color }}>
                     {FACET[f].label}
                   </div>
-                  <span className="flex flex-wrap gap-1">
-                    {byFacet(f).map((t) => (
-                      <span key={t.key} className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700" title={`${t.sharedBy} nearby businesses share this`}>
-                        {t.label}
-                        {t.sharedBy > 0 && <span className="ml-1 text-zinc-400">·{t.sharedBy}</span>}
-                      </span>
-                    ))}
-                  </span>
+                  <Chips items={byFacet(f).map((t) => t.label)} />
                 </div>
               ) : null,
             )}
@@ -507,47 +577,61 @@ function BasePanel({
         )}
       </Card>
       {b.profile && <TavilyToggle businessId={b.id} profile={b.profile} evidenceCount={b.evidenceCount} noT={noT} onNoT={onNoT} />}
-      <Card title="What's happening around you">
-        {active.length ? (
-          <ul className="space-y-2">
-            {active.slice(0, 8).map((n) => (
-              <li key={n.id}>
-                <button type="button" onClick={() => onPick(n.id)} className="w-full rounded-md p-2 text-left hover:bg-zinc-50">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <span className="h-2 w-2 rounded-full" style={{ background: REL[n.relation].color }} />
-                    {n.name}
-                    {n.profile?.hiring && <Badge tone="green">hiring</Badge>}
-                    {n.profile?.expanding && <Badge tone="green">expanding</Badge>}
-                  </div>
-                  {n.profile?.recentNews[0] && <p className="mt-0.5 text-xs text-zinc-600">{trunc(n.profile.recentNews[0], 140)}</p>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Empty>No recent activity found for nearby businesses yet.</Empty>
-        )}
-      </Card>
     </>
+  );
+}
+
+function GroupPanel({ g, nodeBy, onPick }: { g: MapGroup; nodeBy: Map<string, NetNode>; onPick: (id: string) => void }) {
+  return (
+    <Card
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          {g.label}
+          <Badge tone={REL[g.relation].tone}>{REL[g.relation].label}</Badge>
+        </span>
+      }
+    >
+      <p className="mb-3 text-sm text-zinc-600">{g.why}</p>
+      <ul className="space-y-1">
+        {g.members.map((m) => {
+          const n = nodeBy.get(m.id);
+          if (!n) return null;
+          return (
+            <li key={m.id}>
+              <button type="button" onClick={() => onPick(m.id)} className="w-full rounded-md p-2 text-left hover:bg-zinc-50">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <span className="h-2 w-2 rounded-full" style={{ background: REL[n.relation].color }} />
+                  {n.name}
+                  <span className="ml-auto text-xs font-normal text-zinc-500">{fmtMiles(n.distanceM)}</span>
+                </div>
+                <p className="mt-0.5 text-xs text-zinc-600">{m.reason}</p>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 
 function BizPanel({
   net,
   n,
+  group,
   pair,
   onPair,
   noT,
   onNoT,
-  onTag,
+  onGroup,
 }: {
   net: Network;
   n: NetNode;
+  group: MapGroup | undefined;
   pair: StoredPair | null;
   onPair: (r: StoredPair) => void;
   noT: StoredNoTavily | null;
   onNoT: (r: StoredNoTavily) => void;
-  onTag: (key: string) => void;
+  onGroup: (key: string) => void;
 }) {
   const tagLabel = new Map(net.tags.map((t) => [t.key, t.label]));
   return (
@@ -566,79 +650,59 @@ function BizPanel({
         }
       >
         <div className="space-y-3 text-sm">
-          <div className="text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center gap-1 text-xs text-zinc-500">
             {humanize(n.category)} · {fmtMiles(n.distanceM)} away{n.isChain ? " · chain" : ""}
-            {n.profile && (
-              <>
-                {" · "}
-                <RevenueBadge band={n.profile.revenue.band} kind={n.profile.revenue.kind} />
-              </>
-            )}
+            {n.profile && <RevenueBadge band={n.profile.revenue.band} kind={n.profile.revenue.kind} />}
           </div>
-          {n.helpNote && <p className="rounded-md bg-blue-50 px-2 py-1.5 text-blue-900">{n.helpNote}</p>}
+          <div className="rounded-md border-l-2 bg-zinc-50 px-3 py-2" style={{ borderColor: REL[n.relation].color }}>
+            <div className="text-xs font-medium text-zinc-500">
+              Why it&apos;s on your map
+              {group && (
+                <>
+                  {" · "}
+                  <button type="button" className="text-blue-700 hover:underline" onClick={() => onGroup(group.key)}>
+                    {group.label}
+                  </button>
+                </>
+              )}
+            </div>
+            <p className="mt-0.5 text-zinc-800">{n.reason}</p>
+          </div>
           <div>
-            <div className="mb-1 text-xs font-medium text-zinc-500">Match {Math.round(n.score * 100)}%</div>
-            <div className="space-y-1">
-              {Object.entries(n.breakdown).map(([k, v]) => (
-                <div key={k} className="flex items-center gap-2 text-xs">
-                  <span className="w-32 shrink-0 text-zinc-500">{humanize(k)}</span>
-                  <span className="h-1.5 flex-1 rounded bg-zinc-100">
-                    <span className="block h-1.5 rounded" style={{ width: `${Math.round(v * 100)}%`, background: REL[n.relation].color }} />
-                  </span>
-                  <span className="w-8 text-right text-zinc-500">{Math.round(v * 100)}</span>
-                </div>
+            <div className="mb-1 text-xs font-medium text-zinc-500">On the web this month (Tavily)</div>
+            {n.fresh.length ? <EvidenceLinks items={n.fresh as WebHit[]} /> : <span className="text-xs text-zinc-400">Not checked, or nothing new found.</span>}
+          </div>
+          {n.profile && (n.profile.hiring || n.profile.expanding || n.profile.recentNews.length > 0) && (
+            <div>
+              <div className="mb-1 text-xs font-medium text-zinc-500">What they&apos;re up to</div>
+              <div className="flex gap-1">
+                {n.profile.hiring && <Badge tone="green">hiring</Badge>}
+                {n.profile.expanding && <Badge tone="green">expanding</Badge>}
+              </div>
+              {n.profile.recentNews.map((x) => (
+                <p key={x} className="text-sm text-zinc-700">
+                  • {x}
+                </p>
               ))}
             </div>
-          </div>
-          <div>
-            <div className="mb-1 text-xs font-medium text-zinc-500">In common with you ({n.sharedTags.length})</div>
-            {n.sharedTags.length ? (
-              <span className="flex flex-wrap gap-1">
-                {n.sharedTags.map((k) => (
-                  <button key={k} type="button" onClick={() => onTag(k)} className="rounded bg-violet-50 px-1.5 py-0.5 text-xs text-violet-800 hover:bg-violet-100">
-                    {tagLabel.get(k) ?? k.split(":")[1].replace(/_/g, " ")}
-                  </button>
-                ))}
-              </span>
-            ) : (
-              <span className="text-zinc-400">No shared traits in the profiles.</span>
-            )}
-          </div>
-          <div>
-            <div className="mb-1 text-xs font-medium text-zinc-500">What they&apos;re up to</div>
-            {n.profile ? <Signals p={n.profile} /> : <span className="text-zinc-400">Map data only: no web profile yet.</span>}
-            <div className="mt-2">
+          )}
+          {n.sharedTags.length > 0 && (
+            <div>
+              <div className="mb-1 text-xs font-medium text-zinc-500">In common with you</div>
+              <Chips items={n.sharedTags.map((k) => tagLabel.get(k) ?? k.split(":")[1].replace(/_/g, " "))} />
+            </div>
+          )}
+          {n.evidence.length > 0 && (
+            <div>
+              <div className="mb-1 text-xs font-medium text-zinc-500">Sources on file</div>
               <EvidenceLinks items={n.evidence} />
             </div>
-          </div>
+          )}
         </div>
       </Card>
       {n.profile && <TavilyToggle businessId={n.id} profile={n.profile} evidenceCount={n.evidenceCount} noT={noT} onNoT={onNoT} />}
       <CompareCard baseId={net.base.id} baseName={net.base.name} n={n} pair={pair} onPair={onPair} />
     </>
-  );
-}
-
-function TagPanel({ tag, nodes, onPick }: { tag: NetTag | undefined; nodes: NetNode[]; onPick: (id: string) => void }) {
-  if (!tag) return null;
-  return (
-    <Card title={`"${tag.label}"`}>
-      <p className="mb-3 text-sm text-zinc-600">
-        {FACET[tag.facet]?.label ?? humanize(tag.facet)} in your profile.{" "}
-        {nodes.length ? `${nodes.length} nearby ${nodes.length === 1 ? "business shares" : "businesses share"} it:` : "No nearby business in the graph shares it: it sets you apart."}
-      </p>
-      <ul className="space-y-1">
-        {nodes.map((n) => (
-          <li key={n.id}>
-            <button type="button" onClick={() => onPick(n.id)} className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-zinc-50">
-              <span className="h-2 w-2 rounded-full" style={{ background: REL[n.relation].color }} />
-              {n.name}
-              <span className="ml-auto text-xs text-zinc-500">{fmtMiles(n.distanceM)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Card>
   );
 }
 
