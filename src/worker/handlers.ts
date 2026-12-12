@@ -1,4 +1,5 @@
 import { runAnalysis } from "@/lib/analysis/run";
+import { ensureDemoBusiness } from "@/lib/demo-business";
 import { discoverArea } from "@/lib/discovery";
 import { deepEnrich } from "@/lib/enrich/profile";
 import type { ClaimedJob } from "@/lib/jobs";
@@ -29,6 +30,7 @@ export const handlers: Record<string, JobHandler> = {
 
 /** Housekeeping run when the worker starts and every 6 hours. */
 export async function startupMaintenance(): Promise<void> {
+  if (await ensureDemoBusiness()) console.log("[maintenance] added Biz Launch, the default demo business");
   const r = await refreshGoogleCoords();
   if (r.refreshed || r.replaced || r.failed) console.log("[maintenance] google coords", r);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DEMO_BUSINESS_ID } from "@/lib/demo";
 
 /** Fetches JSON, refetches when the URL changes, and optionally polls. */
 export function useJson<T>(url: string | null, opts: { pollMs?: number } = {}) {
@@ -69,7 +70,8 @@ export type Job = {
 };
 
 // The "active" business (which of my businesses the app is working for), kept in localStorage.
-const KEY = "lbi.activeBusinessId";
+// Until one is picked, the app works for Biz Launch. (New key, so earlier picks reset to Biz Launch.)
+const KEY = "bizlaunch.activeBusinessId";
 const listeners = new Set<() => void>();
 function subscribe(cb: () => void) {
   listeners.add(cb);
@@ -88,7 +90,7 @@ export function setActiveBusinessId(id: string | null) {
 export function useActiveBusinessId(): string | null {
   return useSyncExternalStore(
     subscribe,
-    () => localStorage.getItem(KEY),
-    () => null,
+    () => localStorage.getItem(KEY) ?? DEMO_BUSINESS_ID,
+    () => DEMO_BUSINESS_ID,
   );
 }
