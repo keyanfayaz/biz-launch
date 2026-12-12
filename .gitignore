@@ -5,3 +5,16 @@
 node_modules/
 .DS_Store
 .claude/settings.local.json
+
+# Next.js / build output
+/.next/
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+
+# Local database
+/data/
+!.env.example

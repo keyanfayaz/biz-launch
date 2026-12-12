@@ -1,0 +1,569 @@
+{
+ "generatedAt": "2026-12-12T20:46:01.416Z",
+ "model": "claude-sonnet-5-5",
+ "businesses": [
+  {
+   "id": "15351043-c910-4525-87cd-62e7cbe4c028",
+   "name": "Medici Roasting - South Lamar",
+   "isMine": true,
+   "category": "coffee_shop",
+   "address": "1100 S Lamar Blvd, Austin, US-TX",
+   "website": "https://mediciroasting.com/",
+   "evidence": [
+    {
+     "kind": "website",
+     "url": "https://www.caffemedici.com/products/6-month-gift-subscription",
+     "title": "6 Month Coffee Gift Subscription | Medici Roasting",
+     "date": null,
+     "snippet": "[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici Roasting Medici Roasting Medici Roasting](/) ![Medici Roasting](//mediciroasting.com/cdn/shop/t/33/assets/blank_1x1.gif?v …",
+     "chars": 3838
+    },
+    {
+     "kind": "website",
+     "url": "https://www.caffemedici.com/pages/contact",
+     "title": "Contact | Medici Roasting",
+     "date": null,
+     "snippet": "[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici Roasting Medici Roasting Medici Roasting](/) ![Medici Roasting](//mediciroasting.com/cdn/shop/t/33/assets/blank_1x1.gif?v …",
+     "chars": 1225
+    },
+    {
+     "kind": "website",
+     "url": "https://www.caffemedici.com/products/kalita-pour-over-kit",
+     "title": "Kalita Pour-Over Coffee Kit | Medici Roasting",
+     "date": null,
+     "snippet": "[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici Roasting Medici Roasting Medici Roasting](/) ![Medici Roasting](//mediciroasting.com/cdn/shop/t/33/assets/blank_1x1.gif?v …",
+     "chars": 3294
+    },
+    {
+     "kind": "website",
+     "url": "http://www.caffemedici.com",
+     "title": "Medici Roasting | Specialty Coffee Roaster & Cafes, Austin",
+     "date": null,
+     "snippet": "[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici Roasting Medici Roasting Medici Roasting](/) ![Medici Roasting](//mediciroasting.com/cdn/shop/t/33/assets/blank_1x1.gif?v …",
+     "chars": 4499
+    },
+    {
+     "kind": "mention",
+     "url": "https://mycoffeeexplorer.com/roasters/caffe-medici",
+     "title": "Caffe Medici - Coffee Roaster Profile | My Coffee Explorer",
+     "date": null,
+     "snippet": "Title: Caffe Medici - Coffee Roaster Profile | My Coffee Explorer **Caffe Medici is a coffee roaster. This profile lists 1 location and 0 catalog products.** Last updated November 18, 2026 by My Coffee Explorer. ## Caffe Mediciat a Glance. ## About Caffe Medici. Michael and Aliso …",
+     "chars": 1137
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.novacircle.com/en-ZA/spots/north-america/united-states/texas/austin/austin-tx/caffe-medici-2a11b5",
+     "title": "Caffe Medici: Cozy Coffee Spot with Free WiFi in Austin, TX",
+     "date": null,
+     "snippet": "# Caffe Medici – Coffee Shop, Austin, TX, Specialty Coffee, Community Hub. Caffe Medici, located at 1100 S Lamar Blvd Ste 2125, Austin, TX, is a vibrant coffee shop known for its specialty brews and welcoming atmosphere. Established to create a community space, it offers a range  …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://mycoffeeexplorer.com/shops/caffe-medici-austin",
+     "title": "Caffe Medici - Coffee in Austin, TX | My Coffee Explorer",
+     "date": null,
+     "snippet": "Skip to content My Coffee Explorer Coffee Collections QuizGuidesRoastersPricesBlogTaste MatchContact HomeGuidesAustin, TXCaffe Medici Roaster$$ # Caffe Medici 4.4Public reviewschecked May 2026 Clarksville / West Austin — 1101 W Lynn St, Austin, TX 78703 Directions Website (opens  …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.postcard.inc/places/caffe-medici-austin-JhHz0Rup-3M",
+     "title": "Caffe Medici - Coffee shop in Downtown, Austin | Reviews, Photos & Information on Postcard",
+     "date": null,
+     "snippet": "# Caffe Medici. French-pressed coffee, single-origin, direct-trade, espresso. Caffe Medici by Mica McCook. ### Information. 200 Congress Ave., Austin, TX 78701 Get directions. ## Postcards. ## Media. ## Information. 200 Congress Ave., Austin, TX 78701 Get directions. ## Features. …",
+     "chars": 1933
+    },
+    {
+     "kind": "mention",
+     "url": "https://coffeeopia.com/places/united-states/texas/caffe-medici-austin",
+     "title": "Caffe Medici in Austin, United States | Coffeeopia",
+     "date": null,
+     "snippet": "Title: Caffe Medici in Austin, United States | Coffeeopia A pocket-sized remote with a built-in mic. Voice into AI tools, capture notes, drop ideas wherever you write. Coffee shop rating focuses on the coffee quality (ie. how good the served coffee is). ### Brewing methods served …",
+     "chars": 658
+    },
+    {
+     "kind": "mention",
+     "url": "https://m.yellowpages.com/austin-tx/mip/caffe-medici-22804069",
+     "title": "Caffe Medici in Austin , TX",
+     "date": null,
+     "snippet": "Title: Caffe Medici in Austin , TX Image 1: The Real Yellow Pages logoImage 2: The Real Yellow Pages logo. Image 3Log In•Image 4Sign Up. Image 5: Find People IconFind PeopleImage 6: Explore Cities IconExplore CitiesImage 7: Get the App IconGet the App! Image 8: Advertise with Us  …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.ubereats.com/store/caffe-medici/t3jYj9FBSZG08okBr1RJPA",
+     "title": "Caffe Medici | Menu | Austin | Uber Eats",
+     "date": null,
+     "snippet": "Title: Caffe Medici | Menu | Austin | Uber Eats",
+     "chars": 47
+    },
+    {
+     "kind": "mention",
+     "url": "https://mindtrip.ai/restaurant/austin-texas/caffe-medici/re-ZOF2z1eE",
+     "title": "Caffé Medici in Austin, Texas | Is it Good?",
+     "date": null,
+     "snippet": "# Caffé Medici. Caffé Medici is a popular coffee shop in Austin, Texas, known for its expertly crafted espresso drinks and welcoming environment. Established in 2006, it has become a staple in the local coffee scene, offering a variety of coffee beverages made from high-quality b …",
+     "chars": 1277
+    },
+    {
+     "kind": "mention",
+     "url": "https://tavily.com/knowledge/company/9c5z90jS85Jx",
+     "title": "Medici Roasting",
+     "date": null,
+     "snippet": "# Medici Roasting ID: 9c5z90jS85Jx Website: www.mediciroasting.com Legal name: Medici Roasting, LLC. Headquarters: Austin, Texas, United States LinkedIn: www.linkedin.com/company/mediciroasting · 270 followers Industry: Food and Beverage Services Industry codes: SIC 20, 209, NAIC …",
+     "chars": 1233
+    },
+    {
+     "kind": "mention",
+     "url": "https://freshcup.com/brand-breakdown-medici-coffee-roasters-in-austin-texas",
+     "title": "Brand Breakdown: Medici Coffee Roasters in Austin, Texas Wants to Be a Timeless—Not A Trendy—Brand - Fresh Cup",
+     "date": null,
+     "snippet": "This edition of Coffee Brand Breakdown is presented by our partner, noissue. Medici Coffee Roasters has been a fixture of the coffee community in Austin, Texas since 2006. Over nearly two decades, owners Michael and Allison Vaclav have opened nine locations (and closed three of t …",
+     "chars": 1372
+    },
+    {
+     "kind": "mention",
+     "url": "https://mediciroasting.com/pages/about-us",
+     "title": "About Us | Medici Roasting",
+     "date": null,
+     "snippet": "# The Medici Manifesto We’re Michael and Alison, and our passion is Austin coffee. Twenty-five years ago we met at Metro Espresso Bar on the Drag. We got married in 2002, and in 2006, we started Medici with our first cafe in West Lynn. [...] # We believe that coffee connects us w …",
+     "chars": 707
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.flyaustin.com/shop-and-dine-aus",
+     "title": "Shop and Dine at AUS | Airport",
+     "date": null,
+     "snippet": "# Shop and Dine at AUS ## Food & Retail Locations at AUS ### Berry Austin Near Gate 17 • After Security Berry Austin offers travelers delicious selections of frozen favorites such as yogurt, smoothies, and shakes. View Berry Austin on Map Book-People-Outside-v2 ### Book People Ne …",
+     "chars": 1462
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.facebook.com/DowntownAustinAlliance/videos/here-are-the-businesses-that-have-opened-in-downtown-austin-in-2026-that-we-know/1454902412784512",
+     "title": "Downtown Austin on Facebook: \"Here are the businesses that have opened in Downtown Austin in 2026 that we know of so far! We are e…\"",
+     "date": null,
+     "snippet": "* Akiba @akibatexas * ATX Supplements & Nutrition @atxsupps.downtown * Bentley’s @bentleysatx * Black Sheep Coffee @black_sheep_coffee * Cielito Lindo Cafe @cielitolindocafetx * Café Fleurs de Nuit @cafefleursdenuit * Victorian at the Driskill @thevictorianbar * Kimberly’s @theki …",
+     "chars": 799
+    },
+    {
+     "kind": "website",
+     "url": "https://mediciroasting.com/pages/south-lamar",
+     "title": "The South Lamar Cafe | Medici Roasting",
+     "date": null,
+     "snippet": "[Skip to content](#MainContent) This site has limited support for your browser. We recommend switching to Edge, Chrome, Safari, or Firefox. [**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Orde …",
+     "chars": 1533
+    },
+    {
+     "kind": "website",
+     "url": "https://mediciroasting.com/pages/about-us",
+     "title": "About Us | Medici Roasting",
+     "date": null,
+     "snippet": "## The Medici Manifesto We’re Michael and Alison, and our passion is Austin coffee. Twenty-five years ago we met at Metro Espresso Bar on the Drag. We got married in 2002, [and in 2006, we started Medici](https://www.instagram.com/reel/DBb48AshbPr/?utm_source=ig_web_copy_link&igs …",
+     "chars": 1592
+    },
+    {
+     "kind": "website",
+     "url": "https://mediciroasting.com/pages/locations",
+     "title": "Locations – Medici Roasting",
+     "date": null,
+     "snippet": "[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici Roasting Medici Roasting Medici Roasting](/) ![Medici Roasting](//mediciroasting.com/cdn/shop/t/33/assets/blank_1x1.gif?v …",
+     "chars": 2779
+    },
+    {
+     "kind": "mention",
+     "url": "https://tavily.com/knowledge/company/9c5z90jS85Jx",
+     "title": "Medici Roasting",
+     "date": null,
+     "snippet": "# Medici Roasting ID: 9c5z90jS85Jx Website: www.mediciroasting.com Legal name: Medici Roasting, LLC. Headquarters: Austin, Texas, United States LinkedIn: www.linkedin.com/company/mediciroasting · 270 followers Industry: Food and Beverage Services Industry codes: SIC 20, 209, NAIC …",
+     "chars": 1436
+    },
+    {
+     "kind": "mention",
+     "url": "https://joe.coffee/locations/tx/austin/medici-roasting-1101-w-lynn-st-austin",
+     "title": "Medici Roasting - Austin, TX | joe coffee",
+     "date": null,
+     "snippet": "Title: Medici Roasting - Austin, TX | joe coffee",
+     "chars": 48
+    },
+    {
+     "kind": "mention",
+     "url": "https://brewatlas.co/austin/cafes/medici-roasting-springdale",
+     "title": "Medici Roasting - Springdale: Specialty Coffee in Austin | BrewAtlas",
+     "date": null,
+     "snippet": "BrewAtlas Loading café… BrewAtlas # Medici Roasting - Springdale 1023 Springdale Rd Ste 1A, Austin, TX 78721, USA Local roaster and café serving meticulously crafted single-origin coffees with standout pourover extractions that reveal nuanced character profiles. Their Peruvian of …",
+     "chars": 1673
+    },
+    {
+     "kind": "mention",
+     "url": "https://beanbox.com/coffee/roaster/medici-roasting/94",
+     "title": "Shop Medici Roasting | Austin, TX | Bean Box®",
+     "date": null,
+     "snippet": "The Bean Box appYour next bag, a tap away. Medici Roasting # Medici Roasting Medici Roasting ## Austin, TX ### #### Curator's Notes Named after the influential Medici family of Italy, whose reign in Florence brought about an environment where art and humanism flourished for centu …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.workfromaustin.com/venues/medici-roasting",
+     "title": "Medici Roasting | Coffee Shop with WiFi in UT Campus | Work From Austin",
+     "date": null,
+     "snippet": "Medici Roasting is a coffee shop in UT Campus, Austin, Texas. Address: 2222 Guadalupe St, Austin, TX 78705, USA. Hours: Mon-Sun 7am to 7pm. Amenities: WiFi, Power Outlets, Coffee, Food, Quiet, Outdoor Seating. Source: Work From Austin (workfromaustin.com), a curated directory of  …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://medici-roasting.wheree.com/menu",
+     "title": "Medici Roasting Menu (Updated 2026) - Wheree",
+     "date": null,
+     "snippet": "Medici Roasting is a renowned destination for coffee lovers, offering a ... 1023 Springdale Rd #7a, Austin, TX 78721, United States.",
+     "chars": 132
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.tiktok.com/@mediciroasting",
+     "title": "Medici Roasting (@mediciroasting)",
+     "date": null,
+     "snippet": "A family owned coffee roaster with seven retail locations in Austin, Texas. Mediciroasting.com · Mediciroasting.com Start Your Mornings Right: Checkout",
+     "chars": 151
+    },
+    {
+     "kind": "mention",
+     "url": "https://x.com/MediciRoasting",
+     "title": "Medici Roasting (@MediciRoasting) / X",
+     "date": null,
+     "snippet": "Log inSign up Log inSign up Medici Roasting 3,353 posts # Medici Roasting @MediciRoasting We are committed to the craft of this magical, life-giving, culture-creating bean. We are dedicated to roasting, serving, and shipping excellent coffee. ₿ Austin, TX mediciroasting.com Joine …",
+     "chars": 1350
+    },
+    {
+     "kind": "mention",
+     "url": "https://tracxn.com/d/companies/medici/__ktSZiZnRX308dDBn7HbAzoAX2Z8vXYQ4e0NrV7nV1L8",
+     "title": "Medici - 2026 Company Profile, Team & Competitors - Tracxn",
+     "date": null,
+     "snippet": "# Medici - About the company Medici is an unfunded company based in Austin (United States), founded in 2016 by Clinton Phillips and Warren Eriksson. It operates as a Provider of network services for doctors & nurses and concierge services. Medici has not raised any funding yet. T …",
+     "chars": 1426
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.linkedin.com/company/medici.md",
+     "title": "Medici",
+     "date": null,
+     "snippet": "# Medici The world’s most preventive company - where radical prevention and precision redefine human longevity. Hospitals and Health Care • Austin, Texas • 6,564 followers • 201-500 employees ## Overview Medici is the world’s most preventive company - redefining healthcare throug …",
+     "chars": 1141
+    },
+    {
+     "kind": "mention",
+     "url": "https://thedailytexan.com/2025/04/22/local-businesses-on-guad-ride-austins-economic-waves-through-the-decades",
+     "title": "Local businesses on Guad ride Austin’s economic waves through the decades – The Daily Texan",
+     "date": null,
+     "snippet": "“All of our employees are all college students,” Kanagaki said. “I work with the owner sometimes (on) our seasonal drinks, so they get student input on that.” The owner and co-founder of Medici Roasting, Michael Vaclav, said that competition with national chains means more variet …",
+     "chars": 1266
+    },
+    {
+     "kind": "mention",
+     "url": "https://theaustinnewsletter.com/best/coffee-shops",
+     "title": "Austin’s independent coffee shops — The Austin Newsletter",
+     "date": null,
+     "snippet": "# The best independent coffee shops in Austin. ## Medici Roasting The elder statesman of Austin specialty coffee. Michael and Alison met at an espresso bar on the Drag twenty-five years ago, married, and opened the first Caffè Medici, the cafe that is now Medici Roasting, in West …",
+     "chars": 520
+    }
+   ],
+   "prompt": {
+    "withoutChars": 2157,
+    "withChars": 55906,
+    "without": "<listing>\n{\n \"name\": \"Medici Roasting - South Lamar\",\n \"category\": \"coffee_shop\",\n \"categories\": [\n  \"coffee_shop\"\n ],\n \"address\": \"1100 S Lamar Blvd, Austin, US-TX, 78704-0049\",\n \"website\": \"https://mediciroasting.com/\",\n \"phone\": \"+15124457212\",\n \"brand\": null,\n \"listed_as_chain\": false\n}\n</listing>\n\n<vocabulary>\nChain, Outdoor seating, Wheelchair accessible, Wifi, Mexican, Vegetarian options, Vegan options, Coffee shop, Burger, Pizza, Tex mex, Italian, …\n</vocabulary>\n\n<no web evidence found/>\n\nProfile this business.",
+    "withShort": "<listing>\n{\n \"name\": \"Medici Roasting - South Lamar\",\n \"category\": \"coffee_shop\",\n \"categories\": [\n  \"coffee_shop\"\n ],\n \"address\": \"1100 S Lamar Blvd, Austin, US-TX, 78704-0049\",\n \"website\": \"https://mediciroasting.com/\",\n \"phone\": \"+15124457212\",\n \"brand\": null,\n \"listed_as_chain\": false\n}\n</listing>\n\n<vocabulary>\nChain, Outdoor seating, Wheelchair accessible, Wifi, Mexican, Vegetarian options, Vegan options, Coffee shop, Burger, Pizza, Tex mex, Italian\n</vocabulary>\n\n<evidence id=\"E1\" kind=\"website\" url=\"https://www.caffemedici.com/products/6-month-gift-subscription\">\n6 Month Coffee Gift Subscription | Medici Roasting\n[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici  …\n</evidence>\n<evidence id=\"E2\" kind=\"website\" url=\"https://www.caffemedici.com/pages/contact\">\nContact | Medici Roasting\n[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici  …\n</evidence>\n<evidence id=\"E3\" kind=\"website\" url=\"https://www.caffemedici.com/products/kalita-pour-over-kit\">\nKalita Pour-Over Coffee Kit | Medici Roasting\n[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici  …\n</evidence>\n<evidence id=\"E4\" kind=\"website\" url=\"http://www.caffemedici.com\">\nMedici Roasting | Specialty Coffee Roaster & Cafes, Austin\n[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici  …\n</evidence>\n<evidence id=\"E5\" kind=\"mention\" url=\"https://mycoffeeexplorer.com/roasters/caffe-medici\">\nCaffe Medici - Coffee Roaster Profile | My Coffee Explorer\nTitle: Caffe Medici - Coffee Roaster Profile | My Coffee Explorer **Caffe Medici is a coffee roaster. This profile lists 1 location and 0 catalog products.** La …\n</evidence>\n<evidence id=\"E6\" kind=\"mention\" url=\"https://www.novacircle.com/en-ZA/spots/north-america/united-states/texas/austin/austin-tx/caffe-medici-2a11b5\">\nCaffe Medici: Cozy Coffee Spot with Free WiFi in Austin, TX\n# Caffe Medici – Coffee Shop, Austin, TX, Specialty Coffee, Community Hub. Caffe Medici, located at 1100 S Lamar Blvd Ste 2125, Austin, TX, is a vibrant coffee  …\n</evidence>\n<evidence id=\"E7\" kind=\"mention\" url=\"https://mycoffeeexplorer.com/shops/caffe-medici-austin\">\nCaffe Medici - Coffee in Austin, TX | My Coffee Explorer\nSkip to content My Coffee Explorer Coffee Collections QuizGuidesRoastersPricesBlogTaste MatchContact HomeGuidesAustin, TXCaffe Medici Roaster$$ # Caffe M …\n</evidence>\n<evidence id=\"E8\" kind=\"mention\" url=\"https://www.postcard.inc/places/caffe-medici-austin-JhHz0Rup-3M\">\nCaffe Medici - Coffee shop in Downtown, Austin | Reviews, Photos & Information on Postcard\n# Caffe Medici. French-pressed coffee, single-origin, direct-trade, espresso. Caffe Medici by Mica McCook. ### Information. 200 Congress Ave., Austin, TX 78701  …\n</evidence>\n<evidence id=\"E9\" kind=\"mention\" url=\"https://coffeeopia.com/places/united-states/texas/caffe-medici-austin\">\nCaffe Medici in Austin, United States | Coffeeopia\nTitle: Caffe Medici in Austin, United States | Coffeeopia A pocket-sized remote with a built-in mic. Voice into AI tools, capture notes, drop ideas wherever you …\n</evidence>\n<evidence id=\"E10\" kind=\"mention\" url=\"https://m.yellowpages.com/austin-tx/mip/caffe-medici-22804069\">\nCaffe Medici in Austin , TX\nTitle: Caffe Medici in Austin , TX Image 1: The Real Yellow Pages logoImage 2: The Real Yellow Pages logo. Image 3Log In•Image 4Sign Up. Image 5: Find People Ic …\n</evidence>\n<evidence id=\"E11\" kind=\"mention\" url=\"https://www.ubereats.com/store/caffe-medici/t3jYj9FBSZG08okBr1RJPA\">\nCaffe Medici | Menu | Austin | Uber Eats\nTitle: Caffe Medici | Menu | Austin | Uber Eats\n</evidence>\n<evidence id=\"E12\" kind=\"mention\" url=\"https://mindtrip.ai/restaurant/austin-texas/caffe-medici/re-ZOF2z1eE\">\nCaffé Medici in Austin, Texas | Is it Good?\n# Caffé Medici. Caffé Medici is a popular coffee shop in Austin, Texas, known for its expertly crafted espresso drinks and welcoming environment. Established in …\n</evidence>\n<evidence id=\"E13\" kind=\"mention\" url=\"https://tavily.com/knowledge/company/9c5z90jS85Jx\">\nMedici Roasting\n# Medici Roasting ID: 9c5z90jS85Jx Website: www.mediciroasting.com Legal name: Medici Roasting, LLC. Headquarters: Austin, Texas, United States LinkedIn: www.li …\n</evidence>\n<evidence id=\"E14\" kind=\"mention\" url=\"https://freshcup.com/brand-breakdown-medici-coffee-roasters-in-austin-texas\">\nBrand Breakdown: Medici Coffee Roasters in Austin, Texas Wants to Be a Timeless—Not A Trendy—Brand - Fresh Cup\nThis edition of Coffee Brand Breakdown is presented by our partner, noissue. Medici Coffee Roasters has been a fixture of the coffee community in Austin, Texas …\n</evidence>\n<evidence id=\"E15\" kind=\"mention\" url=\"https://mediciroasting.com/pages/about-us\">\nAbout Us | Medici Roasting\n# The Medici Manifesto We’re Michael and Alison, and our passion is Austin coffee. Twenty-five years ago we met at Metro Espresso Bar on the Drag. We got marrie …\n</evidence>\n<evidence id=\"E16\" kind=\"mention\" url=\"https://www.flyaustin.com/shop-and-dine-aus\">\nShop and Dine at AUS | Airport\n# Shop and Dine at AUS ## Food & Retail Locations at AUS ### Berry Austin Near Gate 17 • After Security Berry Austin offers travelers delicious selections of f …\n</evidence>\n<evidence id=\"E17\" kind=\"mention\" url=\"https://www.facebook.com/DowntownAustinAlliance/videos/here-are-the-businesses-that-have-opened-in-downtown-austin-in-2026-that-we-know/1454902412784512\">\nDowntown Austin on Facebook: \"Here are the businesses that have opened in Downtown Austin in 2026 that we know of so far! We are e…\"\n* Akiba @akibatexas * ATX Supplements & Nutrition @atxsupps.downtown * Bentley’s @bentleysatx * Black Sheep Coffee @black_sheep_coffee * Cielito Lindo Cafe @cie …\n</evidence>\n<evidence id=\"E18\" kind=\"website\" url=\"https://mediciroasting.com/pages/south-lamar\">\nThe South Lamar Cafe | Medici Roasting\n[Skip to content](#MainContent) This site has limited support for your browser. We recommend switching to Edge, Chrome, Safari, or Firefox. [**Free shipping o …\n</evidence>\n<evidence id=\"E19\" kind=\"website\" url=\"https://mediciroasting.com/pages/about-us\">\nAbout Us | Medici Roasting\n## The Medici Manifesto We’re Michael and Alison, and our passion is Austin coffee. Twenty-five years ago we met at Metro Espresso Bar on the Drag. We got marr …\n</evidence>\n<evidence id=\"E20\" kind=\"website\" url=\"https://mediciroasting.com/pages/locations\">\nLocations – Medici Roasting\n[**Free shipping on orders $30+ · Order by Dec 15 for Christmas delivery**](/collections/holiday-gifts \"/collections/holiday-gifts\") # [Medici Roasting Medici  …\n</evidence>\n<evidence id=\"E21\" kind=\"mention\" url=\"https://tavily.com/knowledge/company/9c5z90jS85Jx\">\nMedici Roasting\n# Medici Roasting ID: 9c5z90jS85Jx Website: www.mediciroasting.com Legal name: Medici Roasting, LLC. Headquarters: Austin, Texas, United States LinkedIn: www.li …\n</evidence>\n<evidence id=\"E22\" kind=\"mention\" url=\"https://joe.coffee/locations/tx/austin/medici-roasting-1101-w-lynn-st-austin\">\nMedici Roasting - Austin, TX | joe coffee\nTitle: Medici Roasting - Austin, TX | joe coffee\n</evidence>\n<evidence id=\"E23\" kind=\"mention\" url=\"https://brewatlas.co/austin/cafes/medici-roasting-springdale\">\nMedici Roasting - Springdale: Specialty Coffee in Austin | BrewAtlas\nBrewAtlas Loading café… BrewAtlas # Medici Roasting - Springdale 1023 Springdale Rd Ste 1A, Austin, TX 78721, USA Local roaster and café serving meticulous …\n</evidence>\n<evidence id=\"E24\" kind=\"mention\" url=\"https://beanbox.com/coffee/roaster/medici-roasting/94\">\nShop Medici Roasting | Austin, TX | Bean Box®\nThe Bean Box appYour next bag, a tap away. Medici Roasting # Medici Roasting Medici Roasting ## Austin, TX ### #### Curator's Notes Named after the infl …\n</evidence>\n<evidence id=\"E25\" kind=\"mention\" url=\"https://www.workfromaustin.com/venues/medici-roasting\">\nMedici Roasting | Coffee Shop with WiFi in UT Campus | Work From Austin\nMedici Roasting is a coffee shop in UT Campus, Austin, Texas. Address: 2222 Guadalupe St, Austin, TX 78705, USA. Hours: Mon-Sun 7am to 7pm. Amenities: WiFi, Pow …\n</evidence>\n<evidence id=\"E26\" kind=\"mention\" url=\"https://medici-roasting.wheree.com/menu\">\nMedici Roasting Menu (Updated 2026) - Wheree\nMedici Roasting is a renowned destination for coffee lovers, offering a ... 1023 Springdale Rd #7a, Austin, TX 78721, United States.\n</evidence>\n<evidence id=\"E27\" kind=\"mention\" url=\"https://www.tiktok.com/@mediciroasting\">\nMedici Roasting (@mediciroasting)\nA family owned coffee roaster with seven retail locations in Austin, Texas. Mediciroasting.com · Mediciroasting.com Start Your Mornings Right: Checkout\n</evidence>\n<evidence id=\"E28\" kind=\"mention\" url=\"https://x.com/MediciRoasting\">\nMedici Roasting (@MediciRoasting) / X\nLog inSign up Log inSign up Medici Roasting 3,353 posts # Medici Roasting @MediciRoasting We are committed to the craft of this magical, life-giving, cult …\n</evidence>\n<evidence id=\"E29\" kind=\"mention\" url=\"https://tracxn.com/d/companies/medici/__ktSZiZnRX308dDBn7HbAzoAX2Z8vXYQ4e0NrV7nV1L8\">\nMedici - 2026 Company Profile, Team & Competitors - Tracxn\n# Medici - About the company Medici is an unfunded company based in Austin (United States), founded in 2016 by Clinton Phillips and Warren Eriksson. It operates …\n</evidence>\n<evidence id=\"E30\" kind=\"mention\" url=\"https://www.linkedin.com/company/medici.md\">\nMedici\n# Medici The world’s most preventive company - where radical prevention and precision redefine human longevity. Hospitals and Health Care • Austin, Texas • 6,56 …\n</evidence>\n<evidence id=\"E31\" kind=\"mention\" url=\"https://thedailytexan.com/2025/04/22/local-businesses-on-guad-ride-austins-economic-waves-through-the-decades\">\nLocal businesses on Guad ride Austin’s economic waves through the decades – The Daily Texan\n“All of our employees are all college students,” Kanagaki said. “I work with the owner sometimes (on) our seasonal drinks, so they get student input on that.”  …\n</evidence>\n<evidence id=\"E32\" kind=\"mention\" url=\"https://theaustinnewsletter.com/best/coffee-shops\">\nAustin’s independent coffee shops — The Austin Newsletter\n# The best independent coffee shops in Austin. ## Medici Roasting The elder statesman of Austin specialty coffee. Michael and Alison met at an espresso …\n</evidence>\n\nProfile this business."
+   },
+   "tags": {
+    "light": 7,
+    "deep": 39
+   },
+   "without": {
+    "summary": "Medici Roasting - South Lamar is a coffee shop at 1100 S Lamar Blvd in Austin, Texas, listed as an independent location with its own roasting brand. No web evidence was available, so the profile rests on the listing data alone.",
+    "offerings": [
+     "coffee",
+     "espresso drinks"
+    ],
+    "segments": [
+     "local residents"
+    ],
+    "priceTier": null,
+    "businessModel": "food_service",
+    "channels": [
+     "walk_in"
+    ],
+    "attributes": [
+     "coffee shop"
+    ],
+    "strengths": [],
+    "complaints": [],
+    "hiring": false,
+    "expanding": false,
+    "recentNews": [],
+    "employees": null,
+    "ownership": "unknown",
+    "yearFounded": null,
+    "revenue": {
+     "kind": "unknown",
+     "band": null,
+     "confidence": null,
+     "rationale": "No web evidence or operating details were provided, so there is no reasonable basis for a revenue estimate."
+    }
+   },
+   "with": {
+    "summary": "Medici Roasting is an independent, family-owned Austin specialty coffee company founded in 2006, running multiple cafes (this one on South Lamar in the Zilker neighborhood) supplied by its own roasting facility. It also sells beans wholesale and online, and serves tacos and other food alongside coffee.",
+    "offerings": [
+     "espresso drinks",
+     "roasted coffee beans",
+     "single origin coffee",
+     "coffee subscriptions",
+     "brewing equipment",
+     "tea",
+     "tacos",
+     "gift cards",
+     "pastries"
+    ],
+    "segments": [
+     "local residents",
+     "families with kids",
+     "students",
+     "remote workers",
+     "coffee enthusiasts",
+     "cafes and wholesale accounts"
+    ],
+    "priceTier": 2,
+    "businessModel": "food_service",
+    "channels": [
+     "walk_in",
+     "takeout",
+     "online_ordering",
+     "ecommerce",
+     "subscription",
+     "wholesale"
+    ],
+    "attributes": [
+     "locally roasted",
+     "local roaster",
+     "independent",
+     "family owned",
+     "outdoor seating",
+     "pet friendly",
+     "multiple locations",
+     "free parking"
+    ],
+    "strengths": [
+     "longtime staple of Austin specialty coffee scene",
+     "own roasting facility with quality single-origin coffees",
+     "family-friendly patio atmosphere at South Lamar",
+     "uses local providers for food products",
+     "beans sold at H-E-B and Central Market"
+    ],
+    "complaints": [],
+    "hiring": false,
+    "expanding": true,
+    "recentNews": [
+     "Nov 2025: partnered with On Texas Football for Cowboy Coffee",
+     "Apr 2025: featured in The Daily Texan on Guadalupe businesses; roasting facility gained momentum in 2023",
+     "Aug 2019: opened own roasting facility"
+    ],
+    "employees": null,
+    "ownership": "independent",
+    "yearFounded": 2006,
+    "revenue": {
+     "kind": "estimated",
+     "band": "5to10m",
+     "confidence": "low",
+     "rationale": "Five to seven cafes plus an airport counter, a roasting facility and wholesale to grocery chains; at roughly $0.8-1.2M per cafe plus wholesale, revenue likely falls in the $5-10M range."
+    }
+   }
+  },
+  {
+   "id": "8ffc43c2-bf76-442d-b949-a0453aa0ee83",
+   "name": "Veneziaitaliangelato",
+   "isMine": false,
+   "category": "coffee_shop",
+   "address": "1701 S Lamar Blvd, Austin, US-TX",
+   "website": "http://www.veneziaitaliangelato.com",
+   "evidence": [
+    {
+     "kind": "mention",
+     "url": "https://www.facebook.com/groups/goodeatsaustin/posts/26153411080911958",
+     "title": "Wanted to share a local gelato gem! I took my kids this weekend and the ...",
+     "date": null,
+     "snippet": "People who shared firsthand gelato experiences in Austin mention Venezia Gelato, Bat City Gelato and Mandola's Italian. •. Hot day in Austin = great day for",
+     "chars": 156
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.facebook.com/groups/goodeatsaustin/posts/29419414627644904",
+     "title": "Gelato Paradiso review: Excellent affogato with banana gelato in Austin",
+     "date": null,
+     "snippet": "What are the best Italian ice cream shops in Austin? People in Austin point to Jim Jim's Water Ice for Italian ice and Venezia Gelato in South Austin for gelato",
+     "chars": 160
+    },
+    {
+     "kind": "mention",
+     "url": "https://gelatoparadiso.com",
+     "title": "Gelato Paradiso | Authentic Italian Gelato",
+     "date": null,
+     "snippet": "# Authentic Italian Gelato ## What our Guests are Saying Elias Local Guide | Laguna Beach, CA Family favorite for when we go onto Coronado Island. Great variety of flavors, always so difficult to choose. Joseph Local Guide | Coronado, CA Authentic!! I've been looking for an authe …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.austinfoodadventures.com/blog/best-italian-restaurants-in-austin-tx",
+     "title": "Best Italian Restaurants in Austin, TX! | Austin Food Adventures",
+     "date": null,
+     "snippet": "# Best Italian Restaurants in Austin, TX! 1 + 1 more Let's be real. Austin is not a city that excels at traditional Italian food, and you're probably not going to find anything that compares to the incredible restaurants in Rome or Florence. That being said, we do have plenty of  …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.instagram.com/reel/Da3Bbrqtd5a",
+     "title": "A Venice love affair       • Today's flavour research took us to a little ...",
+     "date": null,
+     "snippet": "Italian Gelato: No trip to Venice is complete without enjoying authentic Italian gelato. From creamy pistachio to rich chocolate, there's a",
+     "chars": 139
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.facebook.com/100090972621442/posts/%EF%B8%8F-happy-saturday-a-little-chilly-a-little-sunshine-and-a-whole-lot-of-deliciousn/1089609697414774",
+     "title": "Venezia Italian Restaurant & Bar - Facebook",
+     "date": null,
+     "snippet": "And who says ice cream is only for summer? Our creamy Italian gelato and delicious premium ice cream are the perfect treats any time",
+     "chars": 132
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.instagram.com/p/DbnkA-QJaBS",
+     "title": "OPEN!!! Now serving the best artisanal Italian ice in Austin. Feels SO GOOD ...",
+     "date": null,
+     "snippet": "Their elegant gelato bar, vintage bike, and boutique trailer bring serious *la dolce vita* vibes, turning any gathering into something straight-up magical.",
+     "chars": 155
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.austintexas.org/austin-insider-blog/blog/post/italian-restaurants",
+     "title": "10 Best Italian Restaurants in Austin | Visit Austin, TX",
+     "date": null,
+     "snippet": "# Best Italian Restaurants in Austin ## View the Austin Insider Blog ## Get a Free Visitor Guide ## Sign Up For Austin E-News ## View the Austin Insider Blog ## Get a Free Visitor Guide ## Sign Up For Austin E-News From classic red sauce, checkerboard tablecloth joints to refined …",
+     "chars": 1946
+    },
+    {
+     "kind": "mention",
+     "url": "https://tavily.com/knowledge/company/38Ii3526qym1",
+     "title": "Venezia Italian Gelato",
+     "date": null,
+     "snippet": "# Venezia Italian Gelato ID: 38Ii3526qym1 Website: www.veneziaitaliangelato.com Headquarters: Austin, Texas, United States LinkedIn: www.linkedin.com/company/venezia-italian-gelato · 0 followers Industry: Restaurants Business model: B2C SaaS: no Description: Gelato Venezia Italia …",
+     "chars": 823
+    },
+    {
+     "kind": "mention",
+     "url": "https://beacontalent.io/sales-recruiter-austin",
+     "title": "Sales Recruitment Agency in Austin | GTM Recruiters Austin TX | Beacon Talent",
+     "date": null,
+     "snippet": "Beacon Talent places VP Sales, CROs, AEs, SDRs, and Customer Success leaders at Austin SaaS companies in an average of 3 weeks. Sales leaders recruiting sales talent, not generalists filling seats. An Austin revenue org can mean a 50-person startup selling to car dealerships or a …",
+     "chars": 1223
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.jrgpartners.com/jobs/vp-of-sales-natural-foods-company-austin-tx",
+     "title": "VP of Sales - Natural Foods Company - Austin, TX",
+     "date": null,
+     "snippet": "Title: VP of Sales - Natural Foods Company - Austin, TX We are seeking a Vice President of Sales (VP of Sales) to spearhead revenue growth and expand national market presence for a fast-growing Natural Foods brand based in Austin, TX. ### Lead Sales Growth for a High-Impact Natur …",
+     "chars": 2000
+    },
+    {
+     "kind": "mention",
+     "url": "https://www.facebook.com/guernicacoffeecafe/posts/a-little-something-sweet-at-guernica-creamy-rich-and-the-perfect-excuse-to-treat/1038619765735446",
+     "title": "Guernica Cafe's post - Facebook",
+     "date": null,
+     "snippet": "We are so happy to announce that we are recognized by Restaurant Guru as the top 5 of over 1000 dessert shops in Austin, TX! And #1 gelato",
+     "chars": 138
+    }
+   ],
+   "prompt": {
+    "withoutChars": 2205,
+    "withChars": 15273,
+    "without": "<listing>\n{\n \"name\": \"Veneziaitaliangelato\",\n \"category\": \"coffee_shop\",\n \"categories\": [\n  \"food_and_drink\",\n  \"non_alcoholic_beverage_venue\",\n  \"coffee_shop\"\n ],\n \"address\": \"1701 S Lamar Blvd, Austin, US-TX, 78704\",\n \"website\": \"http://www.veneziaitaliangelato.com\",\n \"phone\": \"+15125491225\",\n \"brand\": null,\n \"listed_as_chain\": false\n}\n</listing>\n\n<vocabulary>\nChain, Outdoor seating, Wheelchair accessible, Wifi, Mexican, Vegetarian options, Vegan options, Coffee shop, Burger, Pizza, Tex mex, Italian, …\n</vocabulary>\n\n<no web evidence found/>\n\nProfile this business.",
+    "withShort": "<listing>\n{\n \"name\": \"Veneziaitaliangelato\",\n \"category\": \"coffee_shop\",\n \"categories\": [\n  \"food_and_drink\",\n  \"non_alcoholic_beverage_venue\",\n  \"coffee_shop\"\n ],\n \"address\": \"1701 S Lamar Blvd, Austin, US-TX, 78704\",\n \"website\": \"http://www.veneziaitaliangelato.com\",\n \"phone\": \"+15125491225\",\n \"brand\": null,\n \"listed_as_chain\": false\n}\n</listing>\n\n<vocabulary>\nChain, Outdoor seating, Wheelchair accessible, Wifi, Mexican, Vegetarian options, Vegan options, Coffee shop, Burger, Pizza, Tex mex, Italian\n</vocabulary>\n\n<evidence id=\"E1\" kind=\"mention\" url=\"https://www.facebook.com/groups/goodeatsaustin/posts/26153411080911958\">\nWanted to share a local gelato gem! I took my kids this weekend and the ...\nPeople who shared firsthand gelato experiences in Austin mention Venezia Gelato, Bat City Gelato and Mandola's Italian. •. Hot day in Austin = great day for\n</evidence>\n<evidence id=\"E2\" kind=\"mention\" url=\"https://www.facebook.com/groups/goodeatsaustin/posts/29419414627644904\">\nGelato Paradiso review: Excellent affogato with banana gelato in Austin\nWhat are the best Italian ice cream shops in Austin? People in Austin point to Jim Jim's Water Ice for Italian ice and Venezia Gelato in South Austin for gelato\n</evidence>\n<evidence id=\"E3\" kind=\"mention\" url=\"https://gelatoparadiso.com\">\nGelato Paradiso | Authentic Italian Gelato\n# Authentic Italian Gelato ## What our Guests are Saying Elias Local Guide | Laguna Beach, CA Family favorite for when we go onto Coronado Island. Great varie …\n</evidence>\n<evidence id=\"E4\" kind=\"mention\" url=\"https://www.austinfoodadventures.com/blog/best-italian-restaurants-in-austin-tx\">\nBest Italian Restaurants in Austin, TX! | Austin Food Adventures\n# Best Italian Restaurants in Austin, TX! 1 + 1 more Let's be real. Austin is not a city that excels at traditional Italian food, and you're probably not going …\n</evidence>\n<evidence id=\"E5\" kind=\"mention\" url=\"https://www.instagram.com/reel/Da3Bbrqtd5a\">\nA Venice love affair       • Today's flavour research took us to a little ...\nItalian Gelato: No trip to Venice is complete without enjoying authentic Italian gelato. From creamy pistachio to rich chocolate, there's a\n</evidence>\n<evidence id=\"E6\" kind=\"mention\" url=\"https://www.facebook.com/100090972621442/posts/%EF%B8%8F-happy-saturday-a-little-chilly-a-little-sunshine-and-a-whole-lot-of-deliciousn/1089609697414774\">\nVenezia Italian Restaurant & Bar - Facebook\nAnd who says ice cream is only for summer? Our creamy Italian gelato and delicious premium ice cream are the perfect treats any time\n</evidence>\n<evidence id=\"E7\" kind=\"mention\" url=\"https://www.instagram.com/p/DbnkA-QJaBS\">\nOPEN!!! Now serving the best artisanal Italian ice in Austin. Feels SO GOOD ...\nTheir elegant gelato bar, vintage bike, and boutique trailer bring serious *la dolce vita* vibes, turning any gathering into something straight-up magical.\n</evidence>\n<evidence id=\"E8\" kind=\"mention\" url=\"https://www.austintexas.org/austin-insider-blog/blog/post/italian-restaurants\">\n10 Best Italian Restaurants in Austin | Visit Austin, TX\n# Best Italian Restaurants in Austin ## View the Austin Insider Blog ## Get a Free Visitor Guide ## Sign Up For Austin E-News ## View the Austin Insider Blog …\n</evidence>\n<evidence id=\"E9\" kind=\"mention\" url=\"https://tavily.com/knowledge/company/38Ii3526qym1\">\nVenezia Italian Gelato\n# Venezia Italian Gelato ID: 38Ii3526qym1 Website: www.veneziaitaliangelato.com Headquarters: Austin, Texas, United States LinkedIn: www.linkedin.com/company/ve …\n</evidence>\n<evidence id=\"E10\" kind=\"mention\" url=\"https://beacontalent.io/sales-recruiter-austin\">\nSales Recruitment Agency in Austin | GTM Recruiters Austin TX | Beacon Talent\nBeacon Talent places VP Sales, CROs, AEs, SDRs, and Customer Success leaders at Austin SaaS companies in an average of 3 weeks. Sales leaders recruiting sales t …\n</evidence>\n<evidence id=\"E11\" kind=\"mention\" url=\"https://www.jrgpartners.com/jobs/vp-of-sales-natural-foods-company-austin-tx\">\nVP of Sales - Natural Foods Company - Austin, TX\nTitle: VP of Sales - Natural Foods Company - Austin, TX We are seeking a Vice President of Sales (VP of Sales) to spearhead revenue growth and expand national m …\n</evidence>\n<evidence id=\"E12\" kind=\"mention\" url=\"https://www.facebook.com/guernicacoffeecafe/posts/a-little-something-sweet-at-guernica-creamy-rich-and-the-perfect-excuse-to-treat/1038619765735446\">\nGuernica Cafe's post - Facebook\nWe are so happy to announce that we are recognized by Restaurant Guru as the top 5 of over 1000 dessert shops in Austin, TX! And #1 gelato\n</evidence>\n\nProfile this business."
+   },
+   "tags": {
+    "light": 3,
+    "deep": 13
+   },
+   "without": {
+    "summary": "Venezia Italian Gelato is a gelato and coffee shop located at 1701 S Lamar Blvd in Austin, Texas. No web evidence was available, so details beyond the listing are limited.",
+    "offerings": [
+     "gelato",
+     "coffee"
+    ],
+    "segments": [
+     "local residents"
+    ],
+    "priceTier": null,
+    "businessModel": "food_service",
+    "channels": [
+     "walk_in"
+    ],
+    "attributes": [
+     "italian"
+    ],
+    "strengths": [],
+    "complaints": [],
+    "hiring": false,
+    "expanding": false,
+    "recentNews": [],
+    "employees": null,
+    "ownership": "unknown",
+    "yearFounded": null,
+    "revenue": {
+     "kind": "unknown",
+     "band": null,
+     "confidence": null,
+     "rationale": "No web evidence or financial data was available, so there is no reasonable basis for a revenue estimate."
+    }
+   },
+   "with": {
+    "summary": "Venezia Italian Gelato is a gelato shop and coffee shop on South Lamar Blvd in Austin, serving artisanal Italian gelato and coffee. Local community posts recommend it as a South Austin gelato spot, and it is a very small operation.",
+    "offerings": [
+     "gelato",
+     "artisanal gelato",
+     "coffee",
+     "espresso drinks"
+    ],
+    "segments": [
+     "local residents",
+     "families with kids"
+    ],
+    "priceTier": 2,
+    "businessModel": "food_service",
+    "channels": [
+     "walk_in"
+    ],
+    "attributes": [
+     "independent",
+     "ice cream",
+     "coffee shop",
+     "italian"
+    ],
+    "strengths": [
+     "recommended by Austin locals as a top South Austin gelato spot",
+     "family-friendly gelato experience"
+    ],
+    "complaints": [],
+    "hiring": false,
+    "expanding": false,
+    "recentNews": [],
+    "employees": "3–5",
+    "ownership": "independent",
+    "yearFounded": null,
+    "revenue": {
+     "kind": "estimated",
+     "band": "lt1m",
+     "confidence": "low",
+     "rationale": "A headcount of about 4 at a small gelato and coffee shop suggests revenue well under $1M at typical coffee-shop revenue per employee."
+    }
+   }
+  }
+ ]
+}
