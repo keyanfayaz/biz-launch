@@ -23,6 +23,13 @@ describe("taxonomy", () => {
     expect(naicsFor("unknown")).toBeNull();
   });
 
+  it("uses the most specific category on the business's own path", () => {
+    expect(naicsFor("casual_eatery", "food_and_drink", ["food_and_drink", "casual_eatery", "bakery"])).toBe("311811");
+    expect(naicsFor("professional_service", "services_and_business", ["services_and_business", "professional_service", "marketing_agency"])).toBe("541810");
+    // A path that doesn't contain the category belongs to another record: ignore it.
+    expect(naicsFor("media_service", "health_care", ["health_care"])).toBe("541810");
+  });
+
   it("turns OSM tags into attribute/channel tags", () => {
     const t = osmAttributes({ outdoor_seating: "yes", takeaway: "yes", cuisine: "coffee_shop;donut", wheelchair: "no" });
     expect(t).toContainEqual({ facet: "attribute", slug: "outdoor_seating" });

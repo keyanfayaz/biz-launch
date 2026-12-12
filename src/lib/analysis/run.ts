@@ -20,6 +20,7 @@ import {
   buildInsightPrompt,
   generateInsights,
   groundInsights,
+  nameRefs,
   type PromptBusiness,
   type PromptEvidence,
 } from "@/lib/insights/generate";
@@ -295,13 +296,14 @@ export async function runAnalysis(analysisId: string): Promise<Record<string, un
       pool = all.filter(rev);
     }
     const peersForStats = a.type === "industry" ? pool : [];
-    const selectedFirst = params.selectedBusinessIds?.length
+    const picked = Boolean(params.selectedBusinessIds?.length);
+    const ranked = picked
       ? pool
       : pool
           .map((c) => ({ c, s: scoreFn(c).score + (c.b.websiteUrl ? 0.03 : 0) }))
           .sort((x, y) => y.s - x.s)
-          .slice(0, params.topN)
           .map((x) => x.c);
+    const selectedFirst = picked ? ranked : ranked.slice(0, params.topN);
 
     // 4. Web profiles for the shortlist (≈5 Tavily credits each, skipped when already profiled).
     const toEnrich = selectedFirst.filter((c) => !c.p).map((c) => c.b.id);
@@ -315,9 +317,25 @@ export async function runAnalysis(analysisId: string): Promise<Record<string, un
 
     // 5. Re-score with full profiles, re-apply the revenue filter now that revenue is known.
     await progress("matching", 72, "Re-scoring with full profiles");
-    const refreshed = await Promise.all(selectedFirst.map(reload));
+    const keep = (c: Candidate) => picked || rev(c);
+    let refreshed = (await Promise.all(selectedFirst.map(reload))).filter(keep);
+    // A profile can show revenue above the cap. Replace those once with the next-best candidates.
+    const short = picked || enrichStats.budgetStopped ? 0 : params.topN - refreshed.length;
+    if (short > 0) {
+      const next = ranked.slice(params.topN, params.topN + short);
+      const more = next.filter((c) => !c.p).map((c) => c.b.id);
+      if (more.length) {
+        await progress("enriching", 70, `${short} ${short === 1 ? "was" : "were"} over the revenue cap: profiling the next ${more.length}`);
+        const extra = await enrichAll(more, analysisId, async () => {});
+        enrichStats = {
+          enriched: enrichStats.enriched + extra.enriched,
+          failed: enrichStats.failed + extra.failed,
+          budgetStopped: extra.budgetStopped,
+        };
+      }
+      refreshed = refreshed.concat((await Promise.all(next.map(reload))).filter(keep));
+    }
     const finalMatches = refreshed
-      .filter((c) => params.selectedBusinessIds?.length || rev(c))
       .map((c) => ({ c, s: scoreFn(c) }))
       .sort((x, y) => y.s.score - x.s.score);
     const matchType = a.type === "competitors" ? "competitor" : a.type === "industry" ? "peer" : params.selectedBusinessIds?.length ? "selected" : "complement";
@@ -365,11 +383,13 @@ export async function runAnalysis(analysisId: string): Promise<Record<string, un
     // 7. Insights (Claude Opus), then the grounding check.
     await progress("insights", 80, "Claude is writing the insights");
     const bizRefs = new Map<string, string>();
+    const bizNames = new Map<string, string>();
     const evRefs = new Map<string, string>();
     const promptBiz: PromptBusiness[] = [];
     const promptEv: PromptEvidence[] = [];
     const addBiz = async (c: Candidate, ref: string, score: number | undefined, nEvidence: number) => {
       bizRefs.set(ref, c.b.id);
+      bizNames.set(ref, c.b.name);
       promptBiz.push({
         ref,
         name: c.b.name,
@@ -410,8 +430,8 @@ export async function runAnalysis(analysisId: string): Promise<Record<string, un
     let kept = 0;
     if (finalMatches.length || a.type === "industry") {
       const out = await generateInsights(a.type, buildInsightPrompt(a.type, promptBiz, promptEv, stats), analysisId);
-      const g = groundInsights(out, evRefs, bizRefs);
-      overview = out.overview;
+      const g = groundInsights(out, evRefs, bizRefs, bizNames);
+      overview = nameRefs(out.overview, bizNames);
       dropped = g.dropped;
       kept = g.kept.length;
       if (g.kept.length) await db.insert(insights).values(g.kept.map((x) => ({ ...x, analysisId })));

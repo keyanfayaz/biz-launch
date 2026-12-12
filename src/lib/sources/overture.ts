@@ -113,7 +113,7 @@ export async function overturePlaces(bb: BBox, release?: string): Promise<{ rele
       phone: x.phone,
       category: x.category,
       categories: x.hierarchy ?? (x.category ? [x.category] : []),
-      naics: naicsFor(x.category, root),
+      naics: naicsFor(x.category, root, x.hierarchy),
       brand,
       isChain: Boolean(brand || x.brand_wikidata) || KNOWN_CHAINS.has(normalizeName(x.name)),
       status: x.status === "permanently_closed" ? "closed" : "active",

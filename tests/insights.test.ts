@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildInsightPrompt, groundInsights, type InsightsOutput } from "@/lib/insights/generate";
+import { buildInsightPrompt, groundInsights, nameRefs, type InsightsOutput } from "@/lib/insights/generate";
 
 const insight = (o: Partial<InsightsOutput["insights"][number]>): InsightsOutput["insights"][number] => ({
   kind: "gap",
@@ -35,6 +35,19 @@ describe("grounding check", () => {
     const g = groundInsights({ overview: "", insights: [insight({ business_refs: ["B9", "B1"], impact: 9 })] }, ev, biz);
     expect(g.kept[0].businessIds).toEqual(["comp"]);
     expect(g.kept[0].impact).toBe(5);
+  });
+
+  it("shows names where a B-id slipped into the prose", () => {
+    const names = new Map([
+      ["B0", "Hayley Cakes"],
+      ["B1", "The Parlour"],
+    ]);
+    expect(nameRefs("The Parlour (B1) has no evidence. B0's edge is design; B12 stays.", names)).toBe(
+      "The Parlour has no evidence. Hayley Cakes's edge is design; B12 stays.",
+    );
+    const g = groundInsights({ overview: "", insights: [insight({ title: "B1 undercuts B0", summary: "B1 is close." })] }, ev, biz, names);
+    expect(g.kept[0].title).toBe("The Parlour undercuts Hayley Cakes");
+    expect(g.kept[0].summary).toBe("The Parlour is close.");
   });
 
   it("builds a prompt with ids Claude can cite", () => {

@@ -93,6 +93,8 @@ export async function setupBusiness(input: SetupInput): Promise<SetupResult> {
     if (!b) throw new Error("Business not found");
     loc = { lat: b.lat, lng: b.lng };
     city = cityOf(b) ?? city;
+    // Its stored category drives the Google linking and web discovery for the area.
+    gType = b.primaryCategory;
   } else if (input.placeId) {
     const d = await gpDetails(input.placeId, "my-business:setup");
     if (!d) throw new Error("Google returned no location for that place");

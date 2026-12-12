@@ -145,6 +145,13 @@ const NAICS: Record<string, string> = {
   preschool: "624410",
   manufacturer: "339999",
   supplier_or_distributor: "423990",
+  marketing_agency: "541810",
+  advertising_agency: "541810",
+  internet_marketing_service: "541810",
+  b2b_advertising_and_marketing_service: "541810",
+  b2b_marketing_consultant: "541613",
+  public_relations: "541820",
+  stationery_store: "459410",
 };
 
 const ROOT_NAICS: Record<string, string> = {
@@ -160,7 +167,17 @@ const ROOT_NAICS: Record<string, string> = {
   education: "611699",
 };
 
-export function naicsFor(category: string | null | undefined, root?: string | null): string | null {
+export function naicsFor(
+  category: string | null | undefined,
+  root?: string | null,
+  /** The category's path from the map data, e.g. food_and_drink > casual_eatery > bakery. */
+  hierarchy?: readonly string[] | null,
+): string | null {
+  // A more specific category further down the same path wins: a bakery filed under casual_eatery is a bakery.
+  const at = category && hierarchy ? hierarchy.indexOf(category) : -1;
+  if (hierarchy && at >= 0) {
+    for (let i = hierarchy.length - 1; i > at; i--) if (NAICS[hierarchy[i]]) return NAICS[hierarchy[i]];
+  }
   if (category && NAICS[category]) return NAICS[category];
   if (root && ROOT_NAICS[root]) return ROOT_NAICS[root];
   return null;

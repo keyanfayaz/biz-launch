@@ -31,7 +31,7 @@ const SYSTEM = `You are a local-market strategist. You write practical, evidence
 
 Ground rules:
 - Use only the profiles, statistics and evidence given. Every insight must cite at least one evidence id (E-id) that actually supports it; cite the most direct sources. If you can't support a point with the evidence, leave it out.
-- Refer to businesses by name in prose, and list their B-ids in business_refs.
+- Refer to businesses by name in all prose (overview, titles, summaries, actions). B-ids and E-ids go only in business_refs and evidence_refs, never in the text the owner reads.
 - Be specific to B0: name the competitor, the offering, the customer segment, the price point. Avoid generic advice ("improve marketing", "use social media") unless the evidence shows a specific gap.
 - Actions must be concrete enough to start this quarter (who, what, roughly how). Effort: S = days, M = weeks, L = months or significant spend.
 - Revenue figures marked "est." are estimates; never present them as fact.
@@ -120,6 +120,13 @@ export type GroundedInsight = {
   evidenceIds: string[];
 };
 
+/** Claude is told to write names, but a B-id sometimes slips into the prose: show the name instead. */
+export function nameRefs(text: string, names: Map<string, string>): string {
+  return text
+    .replace(/\s*\((B\d+)\)/g, (m, ref: string) => (names.has(ref) ? "" : m)) // "The Parlour (B1)"
+    .replace(/\bB\d+\b/g, (ref) => names.get(ref) ?? ref);
+}
+
 /**
  * The grounding check: an insight survives only if it cites at least one evidence id that exists in
  * what Claude was shown. Unknown business refs are dropped; impact is clamped to 1–5.
@@ -128,7 +135,10 @@ export function groundInsights(
   out: InsightsOutput,
   evidenceRefs: Map<string, string>,
   businessRefs: Map<string, string>,
+  /** B-id → business name, to replace any B-id left in the prose. */
+  names: Map<string, string> = new Map(),
 ): { kept: GroundedInsight[]; dropped: Array<{ title: string; reason: string }> } {
+  const n = (t: string) => nameRefs(t, names);
   const kept: GroundedInsight[] = [];
   const dropped: Array<{ title: string; reason: string }> = [];
   for (const i of out.insights) {
@@ -140,9 +150,9 @@ export function groundInsights(
     const businessIds = [...new Set(i.business_refs.map((r) => businessRefs.get(r.trim())).filter((x): x is string => Boolean(x)))];
     kept.push({
       kind: i.kind,
-      title: i.title.slice(0, 160),
-      summary: i.summary,
-      actions: i.actions.slice(0, 4).map((a) => ({ step: a.step, effort: a.effort, expectedImpact: a.expected_impact })),
+      title: n(i.title).slice(0, 160),
+      summary: n(i.summary),
+      actions: i.actions.slice(0, 4).map((a) => ({ step: n(a.step), effort: a.effort, expectedImpact: n(a.expected_impact) })),
       impact: Math.max(1, Math.min(5, Math.round(i.impact))),
       confidence: i.confidence,
       businessIds,

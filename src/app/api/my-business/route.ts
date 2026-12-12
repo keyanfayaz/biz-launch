@@ -30,7 +30,7 @@ export const POST = handle(async (req: Request) => {
   const jobId = await enqueue(
     "setup_business",
     { ...body, website: body.website || null },
-    { dedupeKey: `setup:${body.placeId ?? body.businessId ?? body.name}`, maxAttempts: 2 },
+    { dedupeKey: `setup:${body.placeId ?? body.businessId ?? body.name}` },
   );
   return Response.json({ jobId });
 });
