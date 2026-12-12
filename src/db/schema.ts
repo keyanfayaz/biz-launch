@@ -330,3 +330,35 @@ export const apiUsage = sqliteTable(
   },
   (t) => [index("api_usage_provider_created").on(t.provider, t.createdAt)],
 );
+
+/** What a point in an AI comparison rests on: a web page Tavily found, or one of the two profiles. */
+export type ComparisonSource = { label: string; url?: string; evidenceId?: string };
+export type ComparisonPoint = { text: string; sources: ComparisonSource[] };
+export type PairComparison = {
+  headline: string;
+  relationship: "competitor" | "partner" | "supplier" | "customer" | "peer" | "unrelated";
+  similarities: ComparisonPoint[];
+  differences: ComparisonPoint[];
+  theirMoves: ComparisonPoint[];
+  opportunities: Array<ComparisonPoint & { title: string }>;
+};
+
+/**
+ * Cached Claude results for the network page, generated on demand: "pair" compares a business with one
+ * other business; "no_tavily" is the profile Claude writes from the map listing alone (no web evidence).
+ */
+export const aiResults = sqliteTable(
+  "ai_results",
+  {
+    id: id(),
+    kind: text("kind").$type<"pair" | "no_tavily">().notNull(),
+    businessId: text("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    otherBusinessId: text("other_business_id").references(() => businesses.id, { onDelete: "cascade" }),
+    result: text("result", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    model: text("model").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_results_lookup").on(t.kind, t.businessId, t.otherBusinessId)],
+);

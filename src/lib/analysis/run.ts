@@ -66,9 +66,9 @@ export async function failOrphanedAnalyses(): Promise<number> {
 
 type Biz = typeof businesses.$inferSelect;
 type Prof = typeof profiles.$inferSelect;
-type Candidate = { b: Biz; p: Prof | null; tags: BusinessTag[]; distanceM: number; f: MatchFeatures };
+export type Candidate = { b: Biz; p: Prof | null; tags: BusinessTag[]; distanceM: number; f: MatchFeatures };
 
-function features(b: Biz, p: Prof | null, tags: BusinessTag[], distanceM: number): MatchFeatures {
+export function features(b: Biz, p: Prof | null, tags: BusinessTag[], distanceM: number): MatchFeatures {
   const by = (facet: string) => tags.filter((t) => t.facet === facet).map((t) => t.slug);
   return {
     id: b.id,
@@ -104,7 +104,7 @@ function revenueText(p: Prof | null): string {
   return "unknown";
 }
 
-async function loadCandidates(base: Biz, radiusM: number): Promise<Candidate[]> {
+export async function loadCandidates(base: Biz, radiusM: number): Promise<Candidate[]> {
   const bb = bboxAround(base, radiusM);
   const rows = await db
     .select({ b: businesses, p: profiles })

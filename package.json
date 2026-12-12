@@ -25,6 +25,7 @@
     "@libsql/client": "^0.18.0",
     "@tavily/core": "^1.1.0",
     "@vis.gl/react-google-maps": "^1.10.2",
+    "d3-force": "^3.0.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/d3-force": "^3.0.10",
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
