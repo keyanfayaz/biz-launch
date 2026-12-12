@@ -18,21 +18,32 @@ const BIZ_LAUNCH = {
   region: "TX",
   country: "US",
   primaryCategory: "professional_service",
-  categories: ["services_and_business", "professional_service", "b2b_marketing_consultant", "software_development"],
+  categories: ["services_and_business", "professional_service", "b2b_marketing_consultant"],
   naics: "541613",
   summary:
-    "Biz Launch helps local businesses connect with each other and find customers. It maps the businesses around you into a relationship graph of competitors, partners, suppliers and potential customers, profiles them from the open web, and suggests concrete ways to work together.",
+    "Biz Launch connects local businesses with each other and with the people who want what they sell. It introduces owners to the right partners, suppliers and customers nearby, sets up referrals, co-marketing and joint events, and helps them turn those connections into more sales.",
   offerings: [
-    "business relationship graph",
-    "customer discovery",
-    "partner matching",
-    "competitor analysis",
-    "local market insights",
-    "business networking",
+    "business introductions",
+    "partner matchmaking",
+    "customer introductions",
+    "referral partnerships",
+    "co-marketing campaigns",
+    "local networking events",
+    "sales growth support",
   ],
   segments: ["local small businesses", "independent retailers", "restaurants and cafes", "service businesses"],
-  attributes: ["local focus", "ai insights", "relationship graph"],
+  attributes: ["local focus", "community building", "sales focused"],
 };
+
+function demoTags(): TagInput[] {
+  const b = BIZ_LAUNCH;
+  return [
+    ...b.offerings.map((s) => ({ facet: "offering" as const, slug: slugify(s), label: s })),
+    ...b.segments.map((s) => ({ facet: "segment" as const, slug: slugify(s), label: s })),
+    ...b.attributes.map((s) => ({ facet: "attribute" as const, slug: slugify(s), label: s })),
+    { facet: "model" as const, slug: "b2b" },
+  ];
+}
 
 /** Creates Biz Launch and its profile if they're missing. Never overwrites edits made in the app. */
 export async function ensureDemoBusiness(): Promise<boolean> {
@@ -40,12 +51,6 @@ export async function ensureDemoBusiness(): Promise<boolean> {
   if (existing) return false;
   const now = new Date();
   const b = BIZ_LAUNCH;
-  const tagInput: TagInput[] = [
-    ...b.offerings.map((s) => ({ facet: "offering" as const, slug: slugify(s), label: s })),
-    ...b.segments.map((s) => ({ facet: "segment" as const, slug: slugify(s), label: s })),
-    ...b.attributes.map((s) => ({ facet: "attribute" as const, slug: slugify(s), label: s })),
-    { facet: "model" as const, slug: "b2b" },
-  ];
   await db.transaction(async (tx) => {
     await tx
       .insert(businesses)
@@ -94,7 +99,23 @@ export async function ensureDemoBusiness(): Promise<boolean> {
         enrichedAt: now,
       })
       .onConflictDoNothing();
-    await setTierTags(tx, new TagCache(tx), DEMO_BUSINESS_ID, "user", tagInput);
+    await setTierTags(tx, new TagCache(tx), DEMO_BUSINESS_ID, "user", demoTags());
   });
   return true;
+}
+
+/** Puts Biz Launch's description, categories and tags back to the owners' version above (replaces in-app edits). */
+export async function resetDemoProfile(): Promise<void> {
+  const b = BIZ_LAUNCH;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(businesses)
+      .set({ primaryCategory: b.primaryCategory, categories: b.categories, naics: b.naics, updatedAt: new Date() })
+      .where(eq(businesses.id, DEMO_BUSINESS_ID));
+    await tx
+      .update(profiles)
+      .set({ summary: b.summary, offerings: b.offerings, customerSegments: b.segments, attributes: b.attributes, ownerEdited: true })
+      .where(eq(profiles.businessId, DEMO_BUSINESS_ID));
+    await setTierTags(tx, new TagCache(tx), DEMO_BUSINESS_ID, "user", demoTags());
+  });
 }
