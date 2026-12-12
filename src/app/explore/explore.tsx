@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { postJson, useActiveBusinessId, useJson } from "@/components/hooks";
 import { MAPS_KEY, MapView } from "@/components/map-view";
+import { HelpersView } from "./helpers-view";
 import { Badge, BizLink, Button, Card, Empty, ErrorNote, fmtMiles, humanize, RevenueBadge, Spinner, type Tag } from "@/components/ui";
 
 type Item = {
@@ -53,6 +54,7 @@ export default function Explore() {
   const [limit, setLimit] = useState(100);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState<string | null>(null);
+  const [mode, setMode] = useState<"all" | "helpers">("all");
 
   const radiusM = Math.round(radiusMi * MI);
   const qs = useMemo(() => {
@@ -228,6 +230,22 @@ export default function Explore() {
         </div>
       </Card>
 
+      <div className="flex gap-1 rounded-lg bg-zinc-100 p-1 text-sm">
+        {([["all", "All businesses"], ["helpers", "Businesses that can help you"]] as const).map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setMode(k)}
+            className={`flex-1 rounded-md px-3 py-1.5 ${mode === k ? "bg-white font-medium shadow-sm" : "text-zinc-600"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "helpers" ? (
+        <HelpersView businessId={me.data!.business.id} radiusM={radiusM} />
+      ) : (
+      <>
       {MAPS_KEY ? (
         <MapView
           center={center}
@@ -303,6 +321,8 @@ export default function Explore() {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 }
