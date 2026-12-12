@@ -35,13 +35,15 @@ type Compare = {
   category: string | null;
   address: string;
   website: string | null;
-  evidence: Array<{ kind: string; url: string; title: string | null; date: string | null; snippet: string; chars: number }>;
+  identityMismatch: boolean;
+  evidence: Array<{ ref: string; kind: string; url: string; title: string | null; date: string | null; snippet: string; used: boolean }>;
   prompt: { withoutChars: number; withChars: number; without: string; withShort: string };
-  tags: { light: number; deep: number };
+  /** Tags the app would store: map-data tags plus the tags each profile adds. */
+  tags: { without: number; with: number };
   without: Profile;
   with: Profile;
 };
-const data = raw as unknown as { generatedAt: string; model: string; businesses: Compare[] };
+const data = raw as unknown as { generatedAt: string; model: string; system: string; businesses: Compare[] };
 
 const STEPS: Array<{ n: number; title: string; body: string; tone: string }> = [
   { n: 1, title: "Map data", body: "Overture Maps + OpenStreetMap: name, category, address, website, phone. Free, every business.", tone: "border-zinc-300 bg-white" },
@@ -91,9 +93,15 @@ export default function HowItWorks() {
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">With and without Tavily</h2>
         <p className="max-w-3xl text-sm text-zinc-600">
-          Same model ({data.model}), same instructions, same business. On the left Claude only gets the map listing; on the
-          right it also gets what Tavily found. Both profiles are real outputs, captured{" "}
-          {new Date(data.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
+          Both profiles come from the same run on{" "}
+          {new Date(data.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}: same
+          model ({data.model}), same instructions, same business. The only difference is the evidence. On the left Claude
+          gets the map listing; on the right it also gets what Tavily retrieved, and reports which sources it actually used.
+        </p>
+        <p className="max-w-3xl text-sm text-zinc-600">
+          The app tells Claude to use only the evidence it is given and to leave anything else unknown, so every claim can be
+          traced to a source. The left side therefore shows what the app can say from map data alone, not everything Claude
+          might remember from its training.
         </p>
       </section>
 
@@ -105,10 +113,12 @@ export default function HowItWorks() {
 }
 
 function BusinessCompare({ b }: { b: Compare }) {
-  const byKind = (k: string) => b.evidence.filter((e) => e.kind === k);
-  const site = byKind("website");
+  const site = b.evidence.filter((e) => e.kind === "website");
   const web = b.evidence.filter((e) => e.kind !== "website");
-  const facts = (p: Profile) =>
+  const used = b.evidence.filter((e) => e.used);
+  const usedSite = used.filter((e) => e.kind === "website").length;
+  const sorted = [...used, ...b.evidence.filter((e) => !e.used)];
+  const details = (p: Profile) =>
     p.offerings.length + p.segments.length + p.attributes.length + p.channels.length + p.strengths.length + p.complaints.length + p.recentNews.length;
 
   return (
@@ -122,16 +132,16 @@ function BusinessCompare({ b }: { b: Compare }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Delta label="Sources Claude reads" without="1 listing" with={`${site.length} site pages + ${web.length} web results`} />
-        <Delta label="Input size" without={`${kb(b.prompt.withoutChars)}`} with={kb(b.prompt.withChars)} />
-        <Delta label="Facts in the profile" without={String(facts(b.without))} with={String(facts(b.with))} />
-        <Delta
-          label="Annual revenue"
-          without={revText(b.without)}
-          with={revText(b.with)}
-        />
-        <Delta label="Tags for matching" without={String(b.tags.light)} with={String(b.tags.light + b.tags.deep)} />
+        <Delta label="Sources Claude used" without="listing only" with={`${used.length} of ${b.evidence.length} retrieved`} />
+        <Delta label="Input size" without={kb(b.prompt.withoutChars)} with={kb(b.prompt.withChars)} />
+        <Delta label="Profile details" without={String(details(b.without))} with={String(details(b.with))} />
+        <Delta label="Annual revenue" without={revText(b.without)} with={revText(b.with)} />
+        <Delta label="Tags for matching" without={String(b.tags.without)} with={String(b.tags.with)} />
       </div>
+      <p className="text-xs text-zinc-500">
+        Profile details counts the offerings, customer types, attributes, channels, praise, complaints and news items in each
+        profile. Tags for matching are the map-data tags plus the tags each profile would add.
+      </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={<span>Without Tavily <span className="font-normal text-zinc-500">· map listing only</span></span>}>
@@ -151,17 +161,24 @@ function BusinessCompare({ b }: { b: Compare }) {
               {site.length} pages via Tavily map + extract
             </InputRow>
             <InputRow label="Rest of the web">{web.length} results via Tavily search (last 3 years)</InputRow>
+            <InputRow label="Claude used">
+              {usedSite} site pages and {used.length - usedSite} web results; it set the rest aside as off-topic or
+              unhelpful
+            </InputRow>
           </Inputs>
           <ProfileView p={b.with} />
         </Card>
       </div>
 
       <details className="rounded-lg border border-zinc-200 bg-white p-4">
-        <summary className="cursor-pointer text-sm font-medium">What Tavily found ({b.evidence.length} sources)</summary>
+        <summary className="cursor-pointer text-sm font-medium">
+          What Tavily found ({b.evidence.length} sources, {used.length} used by Claude)
+        </summary>
         <ul className="mt-3 space-y-3">
-          {b.evidence.map((e) => (
-            <li key={e.url} className="text-sm">
+          {sorted.map((e) => (
+            <li key={e.url} className={cx("text-sm", !e.used && "opacity-60")}>
               <div className="flex flex-wrap items-center gap-2">
+                {e.used ? <Badge tone="green">used</Badge> : <Badge>not used</Badge>}
                 <Badge tone={e.kind === "website" ? "blue" : e.kind === "news" ? "violet" : "zinc"}>{e.kind}</Badge>
                 <a href={e.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">
                   {e.title || e.url}
@@ -176,7 +193,10 @@ function BusinessCompare({ b }: { b: Compare }) {
 
       <details className="rounded-lg border border-zinc-200 bg-white p-4">
         <summary className="cursor-pointer text-sm font-medium">The exact structure sent to Claude</summary>
-        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <div className="mt-3">
+          <PromptBlock title="System instructions · the same on both sides" text={data.system} />
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <PromptBlock title={`Without Tavily · ${kb(b.prompt.withoutChars)}`} text={b.prompt.without} />
           <PromptBlock
             title={`With Tavily · ${kb(b.prompt.withChars)} (evidence shortened here)`}
@@ -201,8 +221,12 @@ function Delta({ label, without, with: withT }: { label: string; without: string
   return (
     <div className="rounded-lg border border-zinc-200 bg-white p-3">
       <div className="text-xs text-zinc-500">{label}</div>
-      <div className="mt-1 text-sm text-zinc-500 line-through decoration-zinc-300">{without}</div>
-      <div className="text-sm font-semibold text-blue-800">{withT}</div>
+      <div className="mt-1 text-sm text-zinc-500">
+        <span className="text-xs">without:</span> {without}
+      </div>
+      <div className="text-sm font-semibold text-blue-800">
+        <span className="text-xs font-normal">with:</span> {withT}
+      </div>
     </div>
   );
 }
