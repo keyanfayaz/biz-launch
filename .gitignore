@@ -1,0 +1,7 @@
+# Secrets and local-only files
+.env
+.env.*
+.tavily/
+node_modules/
+.DS_Store
+.claude/settings.local.json
